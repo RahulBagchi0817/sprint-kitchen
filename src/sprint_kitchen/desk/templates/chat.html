@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="chat">
+  <div class="signin">
+    <label for="as">Signed in as</label>
+    <select id="as" onchange="location.href='/chat/' + this.value">
+      {% for c in cast %}<option value="{{ c.id }}" {% if c.id == customer.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      <option value="random" {% if not scenario and customer.id not in cast|map(attribute='id') %}selected{% endif %}>
+        {% if customer.id not in cast|map(attribute='id') %}{{ customer.name }} (background){% else %}A background customer{% endif %}
+      </option>
+    </select>
+    <a class="small" href="/chat/{{ customer.id }}">New chat</a>
+  </div>
+  <div id="thread">{% include "_messages.html" %}</div>
+</section>
+{% endblock %}

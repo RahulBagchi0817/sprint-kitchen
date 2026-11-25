@@ -1,0 +1,54 @@
+/* Sprint Kitchen: the channel look. Lime means approved, coral means blocked. */
+@font-face { font-family: "Space Grotesk"; font-weight: 700; src: url(space-grotesk-latin-700-normal.woff2) format("woff2"); }
+:root { --ink: #141414; --lime: #c6f432; --coral: #ff3d6e; --paper: #f6f2ea; --grey: #6b6b6b; --line: #e2ddd3; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--paper); color: var(--ink); }
+h1, h2, h3, .brand { font-family: "Space Grotesk", system-ui, sans-serif; letter-spacing: -0.02em; }
+a { color: inherit; }
+.bar { display: flex; align-items: center; gap: 24px; padding: 12px 24px; background: var(--ink); color: var(--paper); }
+.brand { font-size: 20px; text-decoration: none; }
+.brand span { color: var(--lime); }
+nav a { margin-right: 16px; text-decoration: none; opacity: .85; }
+nav a:hover { opacity: 1; color: var(--lime); }
+.status { margin-left: auto; display: flex; gap: 12px; align-items: center; font-size: 14px; }
+.badge { padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+.badge.live { background: var(--lime); color: var(--ink); }
+.badge.demo { background: var(--paper); color: var(--ink); }
+main { max-width: 1100px; margin: 24px auto; padding: 0 24px; }
+footer { text-align: center; color: var(--grey); font-size: 13px; padding: 24px; }
+.chat { max-width: 760px; margin: 0 auto; }
+.signin { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+.signin select { font-size: 16px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); }
+.small { font-size: 14px; color: var(--grey); }
+.messages { display: flex; flex-direction: column; gap: 10px; min-height: 200px; }
+.msg { padding: 12px 16px; border-radius: 16px; max-width: 80%; white-space: pre-wrap; }
+.msg.customer { align-self: flex-end; background: var(--ink); color: var(--paper); border-bottom-right-radius: 4px; }
+.msg.assistant { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.tool { align-self: flex-start; font-size: 13px; color: var(--grey); border-left: 3px solid var(--line); padding: 2px 10px; max-width: 90%; }
+.tool summary { cursor: pointer; }
+.tool .args { color: var(--ink); }
+.tool pre { white-space: pre-wrap; background: #fff; padding: 8px; border-radius: 6px; max-height: 240px; overflow: auto; }
+.tool.money { border-left-color: var(--lime); color: var(--ink); font-weight: 600; }
+.tool.failed { border-left-color: var(--coral); }
+.composer { margin-top: 20px; }
+.composer form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.composer input { flex: 1; font-size: 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); }
+.scripted { flex: 1; padding: 12px 14px; background: #fff; border: 1px dashed var(--grey); border-radius: 12px; }
+button { font: 700 15px "Space Grotesk", system-ui, sans-serif; padding: 12px 18px; border: 0; border-radius: 12px; background: var(--lime); color: var(--ink); cursor: pointer; }
+button.danger { background: var(--coral); color: #fff; }
+.hint { color: var(--grey); }
+.error { color: var(--coral); font-weight: 600; }
+.htmx-indicator { display: none; color: var(--grey); margin-left: 8px; }
+.htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: inline; }
+.world-head { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+.world-head p { flex: 1; color: var(--grey); }
+table { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 24px; font-size: 14px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--ink); color: var(--paper); font-weight: 600; }
+tr.new td { background: #f3fbd9; }
+h2 small { font: 400 14px system-ui, sans-serif; color: var(--grey); }
+.late { color: var(--coral); font-weight: 700; }
+.policy { background: #fff; padding: 10px 14px; margin-bottom: 8px; border-radius: 8px; }
+.policy p { margin: 4px 0 0; white-space: pre-wrap; }
+.email { background: #fff; border-radius: 10px; padding: 14px 18px; margin-bottom: 12px; }
+.email header span { float: right; color: var(--grey); font-size: 13px; }

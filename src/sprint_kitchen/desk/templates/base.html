@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sprint Kitchen support desk</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/htmx.min.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/">Sprint Kitchen <span>support desk</span></a>
+    <nav>
+      <a href="/">Chat</a>
+      <a href="/world">World</a>
+      <a href="/outbox">Outbox</a>
+      {% block nav_extra %}{% endblock %}
+    </nav>
+    <div class="status">
+      <span class="clock">{{ now.strftime("%a %d %b %Y, %H:%M") }}</span>
+      {% if mode == "live" %}<span class="badge live">LIVE</span>{% else %}<span class="badge demo">DEMO (replayed)</span>{% endif %}
+    </div>
+  </header>
+  <main>{% block main %}{% endblock %}</main>
+  <footer>A made-up company for learning. No real people, orders or money.</footer>
+</body>
+</html>

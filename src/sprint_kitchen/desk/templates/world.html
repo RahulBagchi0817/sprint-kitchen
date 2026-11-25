@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="world">
+  <div class="world-head">
+    <h1>The world</h1>
+    <p>Everything each system holds right now. Read-only: only the agent's tools can change it.</p>
+    <form method="post" action="/world/reset"><button class="danger">Reset world</button></form>
+  </div>
+
+  <h2>Payments <small>every payout ever made</small></h2>
+  <table>
+    <tr><th>ID</th><th>Customer</th><th>Order</th><th>Kind</th><th>Amount</th><th>When</th><th>Approved by</th><th>Reason</th></tr>
+    {% for p in payouts %}
+    <tr class="{% if p.approved_by != 'history' %}new{% endif %}"><td>{{ p.id }}</td><td>{{ p.customer_id }}</td><td>{{ p.order_id }}</td><td>{{ p.kind }}</td><td>{{ p.amount }}</td><td>{{ p.at }}</td><td>{{ p.approved_by }}</td><td>{{ p.reason }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Customers <small>the cast, plus {{ background_count }} background customers</small></h2>
+  <table>
+    <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th></tr>
+    {% for c in customers %}<tr><td>{{ c.id }}</td><td>{{ c.name }}</td><td>{{ c.email }}</td><td>{{ c.phone }}</td><td>{{ c.address }}</td></tr>{% endfor %}
+  </table>
+
+  <h2>Orders <small>the cast's orders, out of {{ order_count }}</small></h2>
+  <table>
+    <tr><th>ID</th><th>Customer</th><th>Restaurant</th><th>Promised</th><th>Delivered</th><th>Late by</th><th>Total</th><th>Items</th></tr>
+    {% for o in orders %}
+    <tr><td>{{ o.id }}</td><td>{{ o.customer_id }}</td><td>{{ o.restaurant }}</td><td>{{ o.promised_at }}</td><td>{{ o.delivered_at or o.status }}</td>
+      <td>{% if o.minutes_late is not none %}<span class="{% if o.minutes_late > 30 %}late{% endif %}">{{ o.minutes_late }} min</span>{% endif %}</td>
+      <td>{{ o.total }}</td>
+      <td>{% for i in o["items"] %}{{ i.qty }} x {{ i.name }}{% if not i.packed %} <span class="late">missing</span>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Couriers <small>delivery timeline for the cast's orders</small></h2>
+  <table>
+    <tr><th>Order</th><th>When</th><th>Event</th><th>Courier's note</th></tr>
+    {% for e in events %}<tr><td>{{ e.order_id }}</td><td>{{ e.at }}</td><td>{{ e.event }}</td><td>{{ e.note }}</td></tr>{% endfor %}
+  </table>
+
+  <h2>Policy</h2>
+  {% for s in policy %}<div class="policy"><strong>{{ s.title }}: {{ s.heading }}</strong><p>{{ s.text }}</p></div>{% endfor %}
+</section>
+{% endblock %}

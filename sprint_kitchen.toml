@@ -1,0 +1,19 @@
+# Sprint Kitchen settings. Everything the demo depends on lives here.
+
+[world]
+# "Now" inside the app. Fixed, so demos and evals behave the same every time.
+# Change it to try things, for example a late-night rule: "2026-11-13T22:15:00".
+now = "2026-11-13T20:00:00"
+# Seed for the generated background customers and orders.
+seed = 42
+# Where each system keeps its SQLite file. Rebuilt by `sk reset`.
+data_dir = "var/world"
+
+[agent]
+# "auto": live if ANTHROPIC_API_KEY is set, otherwise demo (replays recordings).
+# "live": always call Claude. "demo": always replay.
+mode = "auto"
+model = "claude-sonnet-5-5"
+max_tokens = 1024
+# The loop stops after this many model turns, even if the model never finishes.
+max_turns = 8

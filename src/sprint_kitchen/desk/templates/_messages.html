@@ -1,0 +1,34 @@
+<div class="messages">
+  {% if not items %}<p class="hint">Hi {{ customer.name.split()[0] }}. This is Sprint Kitchen's AI assistant. How can I help?</p>{% endif %}
+  {% for item in items %}
+    {% if item.who == "customer" %}
+      <div class="msg customer">{{ item.text }}</div>
+    {% elif item.who == "assistant" %}
+      <div class="msg assistant">{{ item.text }}</div>
+    {% else %}
+      <details class="tool {% if item.name == 'pay' %}money{% endif %} {% if item.failed %}failed{% endif %}">
+        <summary>used <code>{{ item.name }}</code> <code class="args">{{ item.input }}</code></summary>
+        <pre>{{ item.result }}</pre>
+      </details>
+    {% endif %}
+  {% endfor %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+</div>
+<div class="composer">
+  {% if mode == "live" %}
+    <form hx-post="/c/{{ conversation.id }}/send" hx-target="#thread" hx-indicator="#thinking">
+      <input name="text" autocomplete="off" autofocus placeholder="Type a message" {% if next_line %}value="{{ next_line }}"{% endif %}>
+      <button>Send</button>
+    </form>
+  {% elif next_line %}
+    <form hx-post="/c/{{ conversation.id }}/next" hx-target="#thread" hx-indicator="#thinking">
+      <div class="scripted">{{ customer.name.split()[0] }} says: "{{ next_line }}"</div>
+      <button>Send this line</button>
+    </form>
+  {% elif scenario %}
+    <p class="hint">{% if items %}End of {{ customer.name.split()[0] }}'s recorded scenario.{% else %}There's no recording of this scenario yet. Add an API key and run <code>uv run sk record {{ scenario }}</code>.{% endif %}</p>
+  {% else %}
+    <p class="hint">Demo mode only replays the named characters. Add an API key to chat as anyone.</p>
+  {% endif %}
+  <span id="thinking" class="htmx-indicator">Thinking...</span>
+</div>

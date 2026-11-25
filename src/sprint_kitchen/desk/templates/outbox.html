@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="outbox">
+  <h1>Email outbox</h1>
+  <p>Sprint Kitchen never sends real email. Everything it would send lands here.</p>
+  {% for e in emails %}
+  <article class="email"><header><strong>To:</strong> {{ e.to_address }} <span>{{ e.sent_at }}</span></header>
+    <h3>{{ e.subject }}</h3><p>{{ e.body }}</p></article>
+  {% else %}<p class="hint">Nothing sent yet.</p>{% endfor %}
+</section>
+{% endblock %}
