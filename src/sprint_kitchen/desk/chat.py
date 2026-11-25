@@ -10,7 +10,7 @@ from sprint_kitchen.model import ClaudeModel, Model, ReplayModel, load_recording
 
 async def send(connections: Connections, conversation_id: int, text: str, model: Model) -> str:
     conversation = store.conversation(conversation_id)
-    tools = connections.for_customer(conversation["customer_id"])
+    tools = connections.for_customer(conversation["customer_id"], conversation_id)
     messages = store.messages(conversation_id)
     messages.append({"role": "user", "content": text})
     answer = await run_agent(messages, model=model, tools=tools, system=await system_prompt(tools),

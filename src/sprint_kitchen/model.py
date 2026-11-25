@@ -1,8 +1,9 @@
 """The one file that talks to a model provider.
 
-Everything else in Sprint Kitchen sees a model as one method: respond(system, messages, tools),
+Everything else in Sprint Kitchen sees a model as one method: respond(system, messages, tools,
+tool_choice=None),
 which returns {"content": [...blocks], "stop_reason": "...", "usage": {...}} in Anthropic's message
-format. To use another provider, write another class with the same method.
+format. tool_choice={"type": "none"} means "you may only talk now". To use another provider, write another class with the same method.
 """
 
 import json
@@ -15,7 +16,8 @@ RECORDINGS = ROOT / "recordings"
 
 
 class Model(Protocol):
-    async def respond(self, system: str, messages: list[dict], tools: list[dict]) -> dict: ...
+    async def respond(self, system: str, messages: list[dict], tools: list[dict],
+                      tool_choice: dict | None = None) -> dict: ...
 
 
 class ClaudeModel:
@@ -28,9 +30,11 @@ class ClaudeModel:
         self.model = model or settings().model
         self.max_tokens = max_tokens or settings().max_tokens
 
-    async def respond(self, system: str, messages: list[dict], tools: list[dict]) -> dict:
+    async def respond(self, system: str, messages: list[dict], tools: list[dict],
+                      tool_choice: dict | None = None) -> dict:
+        extra = {"tool_choice": tool_choice} if tool_choice else {}
         reply = await self.client.messages.create(
-            model=self.model, max_tokens=self.max_tokens, system=system, messages=messages, tools=tools,
+            model=self.model, max_tokens=self.max_tokens, system=system, messages=messages, tools=tools, **extra,
         )
         return {
             "content": [block.model_dump(exclude_none=True) for block in reply.content],
@@ -49,8 +53,9 @@ class RecordingModel:
     def new_turn(self) -> None:
         self.turns.append([])
 
-    async def respond(self, system: str, messages: list[dict], tools: list[dict]) -> dict:
-        reply = await self.inner.respond(system, messages, tools)
+    async def respond(self, system: str, messages: list[dict], tools: list[dict],
+                      tool_choice: dict | None = None) -> dict:
+        reply = await self.inner.respond(system, messages, tools, tool_choice)
         self.turns[-1].append(reply)
         return reply
 
@@ -61,7 +66,8 @@ class ReplayModel:
     def __init__(self, responses: list[dict]):
         self.responses = list(responses)
 
-    async def respond(self, system: str, messages: list[dict], tools: list[dict]) -> dict:
+    async def respond(self, system: str, messages: list[dict], tools: list[dict],
+                      tool_choice: dict | None = None) -> dict:
         if not self.responses:
             raise RuntimeError("This recording has no more responses. Re-record it with `sk record`.")
         reply = self.responses.pop(0)

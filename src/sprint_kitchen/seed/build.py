@@ -2,6 +2,7 @@
 
 from sprint_kitchen.config import settings
 from sprint_kitchen.desk import store
+from sprint_kitchen.harness import ledger
 from sprint_kitchen.seed import background, cast
 from sprint_kitchen.systems import _db
 from sprint_kitchen.systems.couriers import data as couriers
@@ -35,8 +36,9 @@ def reset_world() -> None:
                          (f"P-{n:04d}", cid, oid, kind, amount, at, reason))
 
     _db.create("desk", store.SCHEMA).close()
+    _db.create("harness", ledger.SCHEMA).close()
 
 
 def ensure_world() -> None:
-    if not all(_db.path(name).exists() for name in ("customers", "orders", "couriers", "payments", "desk")):
+    if not all(_db.path(name).exists() for name in ("customers", "orders", "couriers", "payments", "desk", "harness")):
         reset_world()

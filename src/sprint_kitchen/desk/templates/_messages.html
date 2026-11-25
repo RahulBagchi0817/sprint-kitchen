@@ -6,7 +6,7 @@
     {% elif item.who == "assistant" %}
       <div class="msg assistant">{{ item.text }}</div>
     {% else %}
-      <details class="tool {% if item.name == 'pay' %}money{% endif %} {% if item.failed %}failed{% endif %}">
+      <details class="tool {% if item.name in ('pay', 'request_payout') %}money{% endif %} {% if item.failed or item.result.startswith('BLOCKED') %}failed{% endif %}" {% if item.result.startswith('BLOCKED') or item.result.startswith('PAID') %}open{% endif %}>
         <summary>used <code>{{ item.name }}</code> <code class="args">{{ item.input }}</code></summary>
         <pre>{{ item.result }}</pre>
       </details>

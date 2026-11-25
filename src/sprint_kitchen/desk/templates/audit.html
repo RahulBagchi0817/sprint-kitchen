@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block main %}
+<section>
+  <h1>Audit log</h1>
+  <p class="hint">Every request, every decision, and the agent's own one line on why it asked. <a href="/audit.jsonl">Download as JSONL</a></p>
+  <table>
+    <tr><th>When</th><th>Customer</th><th>Action</th><th>Order</th><th>Amount</th><th>Decision</th><th>Reason</th><th>The agent's why</th><th>By</th></tr>
+    {% for e in entries %}
+    <tr><td>{{ e.at }}</td><td>{{ e.customer_id or "" }}</td><td>{{ e.action }}</td><td>{{ e.order_id or "" }}</td>
+      <td>{% if e.amount_pence %}£{{ "%.2f"|format(e.amount_pence / 100) }} {{ e.kind }}{% endif %}</td>
+      <td><span class="{% if e.decision == 'PAID' %}paid{% else %}late{% endif %}">{{ e.decision }}</span></td>
+      <td>{{ e.reason }}</td><td><em>{{ e.why }}</em></td><td>{{ e.by }}</td></tr>
+    {% else %}<tr><td colspan="9" class="hint">Nothing yet.</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

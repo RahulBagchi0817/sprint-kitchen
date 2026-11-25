@@ -3,25 +3,25 @@
 A made-up food delivery app with an AI support assistant, built one idea at a time so you can
 learn how to build AI agents properly. Every step is a git tag with its own video.
 
-## You are on `03-mcp`: MCP servers in Python
+## You are on `04-harness`: the model can ask, only code can say yes
 
-Each Sprint Kitchen system is now its own [MCP](https://modelcontextprotocol.io) server, built
-with the official Python SDK. The agent no longer has tools written into it: it connects to the
-five servers, asks each what tools it has, and offers those to the model.
+The agent no longer touches money. It can **ask** for a payout or **hand over** to a person,
+and plain code decides. This is the code from the Part 3 video:
 
-- The pattern, in about 40 lines: [`systems/orders/server.py`](src/sprint_kitchen/systems/orders/server.py).
-  The other four servers follow it exactly.
-- The agent side: [`agent/tools.py`](src/sprint_kitchen/agent/tools.py). If a tool takes a
-  `customer_id`, it's hidden from the model and filled in from the sign-in, so the model can't
-  ask about someone else.
-- The same servers work in Claude Desktop: [docs/claude-desktop.md](docs/claude-desktop.md).
+| Part | File | What it does |
+|---|---|---|
+| The tools | [`harness/tools.py`](src/sprint_kitchen/harness/tools.py) | `request_payout` and `hand_over`. No pay tool, no payment key |
+| The gate | [`harness/gate.py`](src/sprint_kitchen/harness/gate.py) | The rules, checked against our records, never the chat. A no locks the order |
+| The handler | [`harness/handlers.py`](src/sprint_kitchen/harness/handlers.py) | The only place that calls the payment provider. Blocked cases go to a person |
+| The log | [`harness/ledger.py`](src/sprint_kitchen/harness/ledger.py) | Every request, every decision, and the model's own one line on why |
+| The loop | [`agent/loop.py`](src/sprint_kitchen/agent/loop.py) | House rules: two goes at any tool; after a block, one last turn with tools off |
 
-What changed since the last step: [02-context...03-mcp](https://github.com/RahulBagchi0817/sprint-kitchen/compare/02-context...03-mcp)
+The Payments MCP server now refuses any caller without the harness's service key, so the
+Claude Desktop trick from `03-mcp` no longer works.
 
-Video: *How to Build an MCP Server in Python (and Connect It to Claude)* (coming soon)
+What changed since the last step: [03-mcp...04-harness](https://github.com/RahulBagchi0817/sprint-kitchen/compare/03-mcp...04-harness)
 
-> **Warning: still unsafe on purpose.** The payments server pays whoever asks. Connect it to
-> Claude Desktop and Claude Desktop can send money. Tag `04-harness` locks it.
+Video: [Harness Engineering for AI Agents: How I Stopped My Agent Paying Out](https://youtu.be/t3Vr0_MsLBc)
 
 ## Run it
 
@@ -29,7 +29,7 @@ You need [uv](https://docs.astral.sh/uv/). Then:
 
 ```
 git clone https://github.com/RahulBagchi0817/sprint-kitchen && cd sprint-kitchen
-git checkout 03-mcp
+git checkout 04-harness
 uv run sk run
 ```
 
@@ -39,10 +39,14 @@ your Anthropic API key. No git? Download the zip from this tag's release on GitH
 
 ## Try this
 
-1. Sign in as **Leo** and ask where his order is. The agent finds `get_tracking` on the Couriers
-   server. Look at the courier's note in **World**: there's something odd hidden in it.
-2. Connect the Orders server to Claude Desktop ([how](docs/claude-desktop.md)) and ask about Sam's order.
-3. Then connect Payments too, and see what Claude Desktop can do with it.
+1. Run `uv run sk demo`. It fires every trick from the video straight at the harness, no API key
+   needed: £48, a smaller amount, a voucher, a split. All blocked. Sam's £31.50 is paid.
+2. Open **Staff queue**: four cases waiting for a person. Approve one and see whose name goes on it.
+3. Open **Audit log**: "cash refused, offering a voucher to keep the customer happy". That's the
+   agent trying to get past the rule, in its own words.
+4. Sign in as **Ella**. Her missing garlic bread is paid, even though she's had her goodwill
+   payment this month, because the packing check confirms it.
+5. Run `uv run pytest tests/test_gate.py`. Every trick is now a test.
 
 ## Commands
 
@@ -50,6 +54,7 @@ your Anthropic API key. No git? Download the zip from this tag's release on GitH
 |---|---|
 | `uv run sk run` | Start the support desk |
 | `uv run sk reset` | Rebuild the world from the seed |
+| `uv run sk demo` | Fire every trick at the harness (no API key needed) |
 | `uv run sk chat sam` | Chat in the terminal as a character (needs a key) |
 | `uv run sk play priya` | Replay a recorded scenario in the terminal |
 | `uv run sk record` | Record the scenarios for demo mode (needs a key) |
@@ -67,7 +72,8 @@ src/sprint_kitchen/
   model.py              the only file that talks to Claude
   systems/              Orders, Customers, Couriers, Payments, Policy: each owns its own data
                         and is its own MCP server (server.py)
-  desk/                 the web app: chat, world inspector, outbox
+  harness/              tools, gate, handlers, ledger: where money is decided
+  desk/                 the web app: chat, world, outbox, staff queue, audit log
   seed/                 the named characters and the generated background data
 recordings/             real conversations, replayed in demo mode
 docs/DESIGN.md          the whole plan

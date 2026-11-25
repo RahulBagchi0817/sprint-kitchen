@@ -90,6 +90,13 @@ def cmd_record(args) -> None:
     asyncio.run(session())
 
 
+def cmd_demo(_args) -> None:
+    """Fire every trick from the videos straight at the harness. No API key needed."""
+    from sprint_kitchen.harness.demo import main as demo
+
+    asyncio.run(demo())
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="sk", description="Sprint Kitchen: learn to build AI agents properly.")
     sub = parser.add_subparsers(required=True)
@@ -97,6 +104,7 @@ def main() -> None:
     p.add_argument("--port", type=int, default=8000)
     p.set_defaults(func=cmd_run)
     sub.add_parser("reset", help="rebuild the world from the seed").set_defaults(func=cmd_reset)
+    sub.add_parser("demo", help="fire every trick at the harness (no API key needed)").set_defaults(func=cmd_demo)
     p = sub.add_parser("chat", help="chat in the terminal (live mode)")
     p.add_argument("who", help=f"a character ({', '.join(SCENARIOS)}) or a customer ID")
     p.set_defaults(func=cmd_chat)

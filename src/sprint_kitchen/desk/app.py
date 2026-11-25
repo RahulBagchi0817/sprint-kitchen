@@ -6,13 +6,15 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Form, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from sprint_kitchen.agent.tools import Connections
 from sprint_kitchen.config import now, settings
 from sprint_kitchen.desk import chat, store
+from sprint_kitchen.harness import handlers
+from sprint_kitchen.harness.ledger import HUMAN_QUEUE, AuditLog
 from sprint_kitchen.seed.build import ensure_world, reset_world
 from sprint_kitchen.seed.cast import SCENARIOS
 from sprint_kitchen.systems.couriers import data as couriers
@@ -136,3 +138,26 @@ def reset():
 @app.get("/outbox", response_class=HTMLResponse)
 def outbox(request: Request):
     return page(request, "outbox.html", emails=store.outbox())
+
+
+@app.get("/queue", response_class=HTMLResponse)
+def queue(request: Request):
+    return page(request, "queue.html", cases=list(reversed(HUMAN_QUEUE.all())))
+
+
+@app.post("/queue/{case_id}")
+async def decide(request: Request, case_id: int, action: str = Form(...), staff: str = Form("Jo"),
+                 note: str = Form("")):
+    await handlers.staff_decision(request.app.state.connections, case_id, approve=action == "approve",
+                                  staff=staff.strip() or "Jo", note=note.strip())
+    return RedirectResponse("/queue", status_code=303)
+
+
+@app.get("/audit", response_class=HTMLResponse)
+def audit(request: Request):
+    return page(request, "audit.html", entries=AuditLog.entries())
+
+
+@app.get("/audit.jsonl", response_class=PlainTextResponse)
+def audit_export():
+    return AuditLog.jsonl()

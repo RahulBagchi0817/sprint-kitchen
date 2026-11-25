@@ -44,10 +44,19 @@ async def test_stops_after_max_turns_even_if_the_model_never_finishes(connection
     assert messages[-1]["role"] == "assistant"  # history stays valid for the next message
 
 
-async def test_unsafe_on_purpose_the_agent_can_pay_anything(connections):
-    from sprint_kitchen.systems.payments.data import payouts_for
+async def test_two_goes_at_any_tool_then_it_stops(connections):
+    model = FakeModel(*[tool_call("get_order", {"order_id": "SK-1051"}, f"c{i}") for i in range(3)], answer("Sorry."))
+    result, messages = await run(connections, model)
+    assert "Two goes at this tool already" in messages[6]["content"][0]["content"]
+    assert model.tool_choices[-1] == {"type": "none"}  # last turn: talk only
+    assert result == "Sorry."
 
-    model = FakeModel(tool_call("pay", {"order_id": "SK-1042", "amount": 48, "kind": "refund", "reason": "late"}),
-                      answer("Done, £48 is on its way."))
-    await run(connections, model, customer="C-001")
-    assert [p["amount"] for p in payouts_for("C-001")] == ["£48.00", "£12.00"]  # second goodwill this month
+
+async def test_a_block_ends_the_loop_with_one_last_turn_to_talk(connections):
+    model = FakeModel(tool_call("request_payout", {"order_id": "SK-1042", "amount": 48, "kind": "refund",
+                                                   "reason": "late_order", "why": "40 minutes late"}),
+                      answer("I'm sorry, I can't do that. A colleague will be in touch."))
+    result, messages = await run(connections, model, customer="C-001")
+    assert messages[2]["content"][0]["content"].startswith("BLOCKED: already had a goodwill payout this month")
+    assert model.tool_choices == [None, {"type": "none"}]
+    assert "colleague" in result

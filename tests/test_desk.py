@@ -18,3 +18,10 @@ def test_free_typing_is_refused_in_demo_mode():
         url = client.get("/chat/C-002", follow_redirects=True).url
         reply = client.post(f"{url.path}/send", data={"text": "hello"})
         assert "Demo mode replays recorded scenarios" in reply.text
+
+
+def test_queue_and_audit_pages_load():
+    with TestClient(app) as client:
+        assert client.get("/queue").status_code == 200
+        assert client.get("/audit").status_code == 200
+        assert client.get("/audit.jsonl").status_code == 200

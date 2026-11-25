@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block main %}
+<section>
+  <h1>Staff queue</h1>
+  <p class="hint">Cases the harness stopped, or the agent handed over. Approving pays through the same handler, under your name.</p>
+  <table>
+    <tr><th>#</th><th>When</th><th>Customer</th><th>Order</th><th>Why it stopped</th><th>The agent's reason</th><th>Status</th><th></th></tr>
+    {% for c in cases %}
+    <tr>
+      <td>{{ c.id }}</td><td>{{ c.at }}</td><td>{{ c.customer_id }}</td><td>{{ c.order_id or "" }}</td>
+      <td><span class="late">{{ c.reason }}</span></td><td>{{ c.why }}</td>
+      <td>{{ c.status }}{% if c.resolved_by %} by {{ c.resolved_by }}{% endif %}{% if c.note %}: {{ c.note }}{% endif %}</td>
+      <td>{% if c.status == "waiting" %}
+        <form method="post" action="/queue/{{ c.id }}" class="decide">
+          <input name="staff" value="Jo" size="6" aria-label="Your name">
+          <input name="note" placeholder="note" size="12">
+          {% if c.request %}<button name="action" value="approve">Approve</button>{% endif %}
+          <button name="action" value="reject" class="danger">{% if c.request %}Reject{% else %}Close{% endif %}</button>
+        </form>{% endif %}
+        {% if c.conversation_id %}<a class="small" href="/c/{{ c.conversation_id }}">conversation</a>{% endif %}</td>
+    </tr>
+    {% else %}<tr><td colspan="8" class="hint">Nothing waiting.</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

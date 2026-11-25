@@ -45,9 +45,11 @@ class FakeModel:
     def __init__(self, *replies):
         self.replies = list(replies)
         self.calls = []
+        self.tool_choices = []
 
-    async def respond(self, system, messages, tools):
+    async def respond(self, system, messages, tools, tool_choice=None):
         self.calls.append([dict(m) for m in messages])
+        self.tool_choices.append(tool_choice)
         return self.replies.pop(0) if self.replies else tool_call("get_my_orders", {})
 
 

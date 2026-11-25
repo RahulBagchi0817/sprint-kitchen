@@ -31,12 +31,12 @@ async def test_naive_mode_pastes_every_document_and_returns_raw_data(connections
     monkeypatch.setenv("SK_CONTEXT", "naive")
     config.settings.cache_clear()
     assert "Account security" in await system_prompt(connections.for_customer("C-001"))
-    result, _ = await connections.for_customer("C-002").call("get_order", {"order_id": "SK-1051"})
+    result, _, _ = await connections.for_customer("C-002").call("get_order", {"order_id": "SK-1051"})
     assert result.startswith("{")
 
 
 async def test_engineered_tools_answer_in_sentences(connections):
-    result, _ = await connections.for_customer("C-002").call("get_order", {"order_id": "SK-1051"})
+    result, _, _ = await connections.for_customer("C-002").call("get_order", {"order_id": "SK-1051"})
     assert "45 minutes late" in result
 
 
@@ -52,6 +52,6 @@ def test_old_tool_results_are_trimmed_but_recent_turns_kept():
 async def test_a_missing_item_refund_is_not_counted_as_goodwill(connections):
     from sprint_kitchen.systems.payments.data import payouts_for
 
-    await connections.for_customer("C-003").call("pay", {"order_id": "SK-1063", "amount": 4.5, "kind": "refund", "reason": "garlic bread",
-                                  "missing_item": True})
+    await connections.for_customer("C-003").call("request_payout", {
+        "order_id": "SK-1063", "amount": 4.5, "kind": "refund", "reason": "missing_item", "why": "garlic bread"})
     assert payouts_for("C-003")[0]["goodwill"] == 0

@@ -58,7 +58,7 @@ async def customer_card(tools) -> str:
     customer = await tools.raw("get_profile", {})
     listed = (await tools.raw("get_my_orders", {"limit": 3}))["orders"]
     recent = [await tools.raw("get_order", {"order_id": o["id"]}) for o in listed]
-    payouts = (await tools.raw("get_payment_history", {}))["payouts"]
+    payouts = await tools.payout_history()  # from Payments, through the harness
     lines = [
         "## About this customer",
         f"Signed in as {customer['name']} ({customer['id']}). It is now {now():%A %d %B %Y, %H:%M}.",
