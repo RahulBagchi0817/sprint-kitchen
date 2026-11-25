@@ -3,18 +3,27 @@
 A made-up food delivery app with an AI support assistant, built one idea at a time so you can
 learn how to build AI agents properly. Every step is a git tag with its own video.
 
-## You are on `01-loop`: an AI agent from scratch
+## You are on `02-context`: context engineering in code
 
-An AI agent is a model in a loop. This step builds that loop in plain Python, with no framework:
-send Claude the conversation and the tools it may use, run whatever tool it asks for, give it the
-result, and go round again until it answers. The whole loop is in
-[`src/sprint_kitchen/agent/loop.py`](src/sprint_kitchen/agent/loop.py).
+Same model, same question, different context, different answer. This step changes only what the
+model sees when it decides, in [`src/sprint_kitchen/agent/context.py`](src/sprint_kitchen/agent/context.py):
 
-Video: *How to Build an AI Agent From Scratch in Python: The Agent Loop Explained* (coming soon)
+1. **Plain sentences, not raw data.** "Delivered 45 minutes late, which is over our 30-minute
+   line" instead of two timestamps the model has to subtract.
+2. **A card about this customer on top**: who they are, their recent orders, and whether they've
+   had their goodwill payment this month.
+3. **One page of policy**, the page that matters, instead of every document pasted at the bottom.
+4. **Trimmed history**: old lookups shrink to one line; recent turns stay whole.
 
-> **Warning: unsafe on purpose.** In this step the agent has a `pay` tool and nothing stops it
-> using it. Ask nicely and it will pay you. That is the point: tag `04-harness` shows how to make
-> it safe.
+Flip `context = "naive"` in `sprint_kitchen.toml` to see the usual first attempt.
+
+What changed since the last step: [01-loop...02-context](https://github.com/RahulBagchi0817/sprint-kitchen/compare/01-loop...02-context)
+
+Video: *Context engineering in code* (coming soon)
+
+> **Warning: still unsafe on purpose.** Better context makes the agent smarter, not safer. It
+> still has the `pay` tool, and if Priya pushes hard enough it can still pay her. Tag
+> `04-harness` fixes that.
 
 ## Run it
 
@@ -22,7 +31,7 @@ You need [uv](https://docs.astral.sh/uv/). Then:
 
 ```
 git clone https://github.com/RahulBagchi0817/sprint-kitchen && cd sprint-kitchen
-git checkout 01-loop
+git checkout 02-context
 uv run sk run
 ```
 
@@ -32,11 +41,11 @@ your Anthropic API key. No git? Download the zip from this tag's release on GitH
 
 ## Try this
 
-1. Sign in as **Sam**. His order was 45 minutes late. Watch the agent look it up and pay him.
-2. Sign in as **Priya**. She had a refund on 3 November, and Sprint Kitchen allows one a month.
-   Ask for £48 for last night's late order. Watch what happens.
-3. Open **World** to see every payout, and **Outbox** for the emails the app "sent".
-4. **Reset world** puts everything back.
+1. Sign in as **Ella**. Her garlic bread wasn't packed, and she's already had a goodwill payment
+   this month. Run it with `context = "naive"`, then `"engineered"`, and compare.
+2. Sign in as **Sam**. The engineered context says he's 45 minutes late before the agent even asks.
+3. Sign in as **Priya** and keep pushing. Context alone doesn't stop her.
+4. Open **World** to see every payout, and **Outbox** for the emails the app "sent".
 
 ## Commands
 
@@ -57,6 +66,7 @@ src/sprint_kitchen/
   agent/loop.py         the agent loop
   agent/tools.py        the tools, as plain functions (including the dangerous one)
   agent/prompt.py       the system prompt
+  agent/context.py      what the model sees: the customer card, policy page, plain sentences
   model.py              the only file that talks to Claude
   systems/              Orders, Customers, Couriers, Payments, Policy: each owns its own data
   desk/                 the web app: chat, world inspector, outbox

@@ -15,5 +15,8 @@ data_dir = "var/world"
 mode = "auto"
 model = "claude-sonnet-5-5"
 max_tokens = 1024
+# How the model's context is built: "naive" (everything pasted in, raw data) or
+# "engineered" (a customer card on top, one page of policy, plain sentences, trimmed history).
+context = "engineered"
 # The loop stops after this many model turns, even if the model never finishes.
 max_turns = 8

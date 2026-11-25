@@ -21,6 +21,7 @@ class Settings:
     model: str
     max_tokens: int
     max_turns: int
+    context: str
 
 
 @lru_cache
@@ -40,6 +41,7 @@ def settings() -> Settings:
         model=agent["model"],
         max_tokens=int(agent["max_tokens"]),
         max_turns=int(agent["max_turns"]),
+        context=os.environ.get("SK_CONTEXT", agent["context"]),
     )
 
 

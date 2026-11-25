@@ -1,7 +1,7 @@
 """One customer message in, one agent answer out. Used by the web desk and the `sk` commands."""
 
 from sprint_kitchen.agent.loop import run_agent
-from sprint_kitchen.agent.prompt import system_prompt
+from sprint_kitchen.agent.prompt import history_view, system_prompt
 from sprint_kitchen.agent.tools import Toolbox
 from sprint_kitchen.config import settings
 from sprint_kitchen.desk import store
@@ -14,7 +14,8 @@ async def send(conversation_id: int, text: str, model: Model) -> str:
     messages = store.messages(conversation_id)
     messages.append({"role": "user", "content": text})
     answer = await run_agent(messages, model=model, tools=Toolbox(customer_id),
-                             system=system_prompt(customer_id), max_turns=settings().max_turns)
+                             system=system_prompt(customer_id), max_turns=settings().max_turns,
+                             view=history_view)
     store.save_messages(conversation_id, messages)
     return answer
 

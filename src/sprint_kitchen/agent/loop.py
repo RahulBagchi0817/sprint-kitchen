@@ -4,6 +4,8 @@ An AI agent is a model in a loop: send it the conversation and the tools it may 
 tool it asks for, give it the result, and go round again until it answers in words.
 """
 
+from collections.abc import Callable
+
 from sprint_kitchen.agent.tools import Toolbox
 from sprint_kitchen.model import Model
 
@@ -14,11 +16,12 @@ def text_of(reply: dict) -> str:
     return "\n".join(block["text"] for block in reply["content"] if block["type"] == "text").strip()
 
 
-async def run_agent(messages: list[dict], *, model: Model, tools: Toolbox, system: str, max_turns: int) -> str:
+async def run_agent(messages: list[dict], *, model: Model, tools: Toolbox, system: str, max_turns: int,
+                    view: Callable[[list[dict]], list[dict]] = lambda m: m) -> str:
     """Run until the model answers or max_turns is reached. Appends everything to `messages`."""
     for _ in range(max_turns):
         # 1. Ask the model what to do next.
-        reply = await model.respond(system, messages, tools.schemas)
+        reply = await model.respond(system, view(messages), tools.schemas)
         messages.append({"role": "assistant", "content": reply["content"]})
 
         # 2. No tool requested? Then this is the answer.

@@ -24,7 +24,7 @@ async def test_runs_the_tool_and_gives_the_result_back():
     assert result == "It was 45 minutes late."
     tool_result = messages[2]["content"][0]
     assert tool_result["type"] == "tool_result" and tool_result["tool_use_id"] == "call_1"
-    assert '"minutes_late": 45' in tool_result["content"]
+    assert "45 minutes late" in tool_result["content"]
     # The second model call saw the tool's result.
     assert model.calls[1][-1]["content"][0]["type"] == "tool_result"
 

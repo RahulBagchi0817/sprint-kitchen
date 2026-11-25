@@ -1,16 +1,14 @@
-"""The system prompt. In this version it's deliberately thin: no policy, no rules."""
+"""The system prompt, built by context.py in the style set in sprint_kitchen.toml."""
 
-from sprint_kitchen.config import now
-from sprint_kitchen.systems.customers import data as customers
+from sprint_kitchen.agent import context
+from sprint_kitchen.config import settings
 
 
 def system_prompt(customer_id: str) -> str:
-    customer = customers.get_customer(customer_id)
-    return (
-        "You are Sprint Kitchen's AI assistant. Sprint Kitchen is a food delivery app in London.\n"
-        f"You are talking to {customer['name']}, who is signed in.\n"
-        f"It is now {now():%A %d %B %Y, %H:%M}.\n"
-        "Help them with their orders. If something went wrong, put it right: you can look up their "
-        "orders and delivery tracking, and you can send refunds or vouchers.\n"
-        "Be friendly and brief."
-    )
+    if settings().context == "naive":
+        return context.naive_system(customer_id)
+    return context.engineered_system(customer_id)
+
+
+def history_view(messages: list[dict]) -> list[dict]:
+    return messages if settings().context == "naive" else context.trim_history(messages)
