@@ -4,10 +4,10 @@ from sprint_kitchen.agent import context
 from sprint_kitchen.config import settings
 
 
-def system_prompt(customer_id: str) -> str:
+async def system_prompt(tools) -> str:
     if settings().context == "naive":
-        return context.naive_system(customer_id)
-    return context.engineered_system(customer_id)
+        return await context.naive_system(tools)
+    return await context.engineered_system(tools)
 
 
 def history_view(messages: list[dict]) -> list[dict]:

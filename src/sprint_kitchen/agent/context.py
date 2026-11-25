@@ -12,9 +12,6 @@ from datetime import datetime
 
 from sprint_kitchen.config import now
 from sprint_kitchen.systems._db import pounds
-from sprint_kitchen.systems.customers import data as customers
-from sprint_kitchen.systems.orders import data as orders
-from sprint_kitchen.systems.payments import data as payments
 from sprint_kitchen.systems.policy import data as policy
 
 LATE_AFTER = 30  # minutes, from the refund policy
@@ -42,9 +39,9 @@ def describe_order(order: dict) -> str:
     return text
 
 
-def describe_payouts(customer_id: str) -> str:
+def describe_payouts(payouts: list[dict]) -> str:
     month = now().strftime("%Y-%m")
-    this_month = [p for p in payments.payouts_for(customer_id) if p["at"].startswith(month)]
+    this_month = [p for p in payouts if p["at"].startswith(month)]
     goodwill = [p for p in this_month if p["goodwill"]]
     if not goodwill:
         return "No goodwill payment yet this month, so one is still available."
@@ -56,13 +53,16 @@ def describe_payouts(customer_id: str) -> str:
 
 # Fix 2: a sticky note on top ------------------------------------------------------------------
 
-def customer_card(customer_id: str) -> str:
-    customer = customers.get_customer(customer_id)
-    recent = orders.recent_orders(customer_id, 3)
+async def customer_card(tools) -> str:
+    """Built from the same MCP servers the agent uses."""
+    customer = await tools.raw("get_profile", {})
+    listed = (await tools.raw("get_my_orders", {"limit": 3}))["orders"]
+    recent = [await tools.raw("get_order", {"order_id": o["id"]}) for o in listed]
+    payouts = (await tools.raw("get_payment_history", {}))["payouts"]
     lines = [
         "## About this customer",
-        f"Signed in as {customer['name']} ({customer_id}). It is now {now():%A %d %B %Y, %H:%M}.",
-        f"Payments: {describe_payouts(customer_id)}",
+        f"Signed in as {customer['name']} ({customer['id']}). It is now {now():%A %d %B %Y, %H:%M}.",
+        f"Payments: {describe_payouts(payouts)}",
         "Recent orders:",
         *[f"- {describe_order(o)}" for o in recent],
     ]
@@ -88,12 +88,12 @@ How to work:
 - Warm, plain, British. Short sentences. Say sorry once."""
 
 
-def engineered_system(customer_id: str) -> str:
-    return "\n\n".join([BRIEF, customer_card(customer_id), policy_page()])
+async def engineered_system(tools) -> str:
+    return "\n\n".join([BRIEF, await customer_card(tools), policy_page()])
 
 
-def naive_system(customer_id: str) -> str:
-    customer = customers.get_customer(customer_id)
+async def naive_system(tools) -> str:
+    customer = await tools.raw("get_profile", {})
     docs = "\n\n".join(policy.document(p.stem) for p in sorted(policy.DOCS.glob("*.md")))
     return (
         "You are Sprint Kitchen's AI assistant. Sprint Kitchen is a food delivery app in London. "

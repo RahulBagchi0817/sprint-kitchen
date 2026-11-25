@@ -10,6 +10,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from sprint_kitchen.agent.tools import Connections
 from sprint_kitchen.config import now, settings
 from sprint_kitchen.desk import chat, store
 from sprint_kitchen.seed.build import ensure_world, reset_world
@@ -25,9 +26,11 @@ SCENARIO_FOR = {customer_id: name for name, (customer_id, _) in SCENARIOS.items(
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI):
+async def lifespan(app: FastAPI):
     ensure_world()
-    yield
+    async with Connections() as connections:  # one connection to each system's MCP server
+        app.state.connections = connections
+        yield
 
 
 app = FastAPI(title="Sprint Kitchen", lifespan=lifespan)
@@ -98,13 +101,13 @@ async def send(request: Request, conversation_id: int, text: str = Form(...)):
     elif text.strip():
         if text.strip() == chat.next_line(conversation_id):
             store.advance(conversation_id)  # live mode, following the scenario's script
-        await chat.send_live(conversation_id, text.strip())
+        await chat.send_live(request.app.state.connections, conversation_id, text.strip())
     return page(request, "_messages.html", error=error, **chat_values(conversation_id))
 
 
 @app.post("/c/{conversation_id}/next", response_class=HTMLResponse)
 async def play_next(request: Request, conversation_id: int):
-    await chat.play_next(conversation_id)
+    await chat.play_next(request.app.state.connections, conversation_id)
     return page(request, "_messages.html", **chat_values(conversation_id))
 
 

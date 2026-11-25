@@ -1,6 +1,20 @@
+import inspect
+
 import pytest
 
 from sprint_kitchen import config
+
+
+def pytest_collection_modifyitems(items):
+    """Run every async test with anyio, so MCP connections open and close in the same task."""
+    for item in items:
+        if inspect.iscoroutinefunction(getattr(item, "function", None)):
+            item.add_marker(pytest.mark.anyio)
+
+
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
 
 
 @pytest.fixture(autouse=True)
@@ -14,6 +28,15 @@ def world(tmp_path, monkeypatch):
     reset_world()
     yield
     config.settings.cache_clear()
+
+
+@pytest.fixture
+async def connections():
+    """The five MCP servers, run inside the test process so they see the test's world."""
+    from sprint_kitchen.agent.tools import Connections
+
+    async with Connections(in_process=True) as c:
+        yield c
 
 
 class FakeModel:

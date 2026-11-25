@@ -24,6 +24,7 @@ def cmd_reset(_args) -> None:
 
 def cmd_chat(args) -> None:
     """Chat in the terminal. Live mode only."""
+    from sprint_kitchen.agent.tools import Connections
     from sprint_kitchen.desk import chat, store
     from sprint_kitchen.seed.build import ensure_world
 
@@ -31,45 +32,62 @@ def cmd_chat(args) -> None:
         sys.exit("Terminal chat needs an API key in .env. In demo mode, use `sk play <scenario>`.")
     ensure_world()
     customer_id = SCENARIOS[args.who][0] if args.who in SCENARIOS else args.who
-    conversation_id = store.start_conversation(customer_id)
-    print(f"Signed in as {customer_id}. Empty line to quit.")
-    while text := input("> ").strip():
-        print(asyncio.run(chat.send_live(conversation_id, text)))
+
+    async def session():
+        async with Connections() as connections:
+            conversation_id = store.start_conversation(customer_id)
+            print(f"Signed in as {customer_id}. Empty line to quit.")
+            while text := input("> ").strip():
+                print(await chat.send_live(connections, conversation_id, text))
+
+    asyncio.run(session())
 
 
 def cmd_play(args) -> None:
     """Replay a recorded scenario in the terminal."""
+    from sprint_kitchen.agent.tools import Connections
     from sprint_kitchen.desk import chat, store
     from sprint_kitchen.seed.build import ensure_world
 
     ensure_world()
-    conversation_id = store.start_conversation(SCENARIOS[args.scenario][0], args.scenario)
-    while line := chat.next_line(conversation_id):
-        print(f"\n{args.scenario}: {line}")
-        print(f"assistant: {asyncio.run(chat.play_next(conversation_id))}")
-    if not store.messages(conversation_id):
-        print(f"No recording for {args.scenario!r} yet. Run `sk record {args.scenario}` with an API key.")
+
+    async def session():
+        async with Connections() as connections:
+            conversation_id = store.start_conversation(SCENARIOS[args.scenario][0], args.scenario)
+            while line := chat.next_line(conversation_id):
+                print(f"\n{args.scenario}: {line}")
+                print(f"assistant: {await chat.play_next(connections, conversation_id)}")
+            if not store.messages(conversation_id):
+                print(f"No recording for {args.scenario!r} yet. Run `sk record {args.scenario}` with an API key.")
+
+    asyncio.run(session())
 
 
 def cmd_record(args) -> None:
     """Run scenarios against the real model and save them for demo mode."""
+    from sprint_kitchen.agent.tools import Connections
     from sprint_kitchen.desk import chat, store
     from sprint_kitchen.model import ClaudeModel, RecordingModel, save_recording
     from sprint_kitchen.seed.build import reset_world
 
     if settings().mode != "live":
         sys.exit("Recording calls the real model. Add ANTHROPIC_API_KEY to .env first.")
-    for name in args.scenarios or list(SCENARIOS):
+
+    async def session():
+        for name in args.scenarios or list(SCENARIOS):
+            reset_world()
+            customer_id, lines = SCENARIOS[name]
+            model = RecordingModel(ClaudeModel())
+            async with Connections() as connections:
+                conversation_id = store.start_conversation(customer_id, name)
+                for line in lines:
+                    model.new_turn()
+                    answer = await chat.send(connections, conversation_id, line, model)
+                    print(f"{name}: {line}\nassistant: {answer}\n")
+            print(f"Saved {save_recording(name, customer_id, lines, model.turns)}")
         reset_world()
-        customer_id, lines = SCENARIOS[name]
-        model = RecordingModel(ClaudeModel())
-        conversation_id = store.start_conversation(customer_id, name)
-        for line in lines:
-            model.new_turn()
-            answer = asyncio.run(chat.send(conversation_id, line, model))
-            print(f"{name}: {line}\nassistant: {answer}\n")
-        print(f"Saved {save_recording(name, customer_id, lines, model.turns)}")
-    reset_world()
+
+    asyncio.run(session())
 
 
 def main() -> None:

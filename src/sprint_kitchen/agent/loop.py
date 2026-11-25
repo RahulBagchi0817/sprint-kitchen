@@ -32,7 +32,7 @@ async def run_agent(messages: list[dict], *, model: Model, tools: Toolbox, syste
         results = []
         for block in reply["content"]:
             if block["type"] == "tool_use":
-                output, failed = tools.call(block["name"], block["input"])
+                output, failed = await tools.call(block["name"], block["input"])
                 results.append({"type": "tool_result", "tool_use_id": block["id"], "content": output,
                                 "is_error": failed})
         messages.append({"role": "user", "content": results})
