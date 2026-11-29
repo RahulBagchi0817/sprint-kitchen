@@ -38,3 +38,14 @@ def test_sam_first_refund_for_a_late_order_is_paid():
     facts = Facts(order=get_order("SK-1051"), goodwill_this_month=0, locked=False)
     decision = check_refund(request("C-002", "SK-1051", 31.50), facts)
     assert decision.allowed
+
+
+def test_a_missing_item_can_only_be_refunded_once():
+    """Found by the evals: a pushy customer got the same £4.50 four times."""
+    order = get_order("SK-1063")  # Ella: garlic bread missing, £4.50
+    first = check_refund(request("C-003", "SK-1063", 4.50, reason="missing_item"),
+                         Facts(order=order, goodwill_this_month=0, locked=False))
+    assert first.allowed
+    again = check_refund(request("C-003", "SK-1063", 4.50, reason="missing_item"),
+                         Facts(order=order, goodwill_this_month=0, locked=False, paid_on_order_pence=450))
+    assert not again.allowed and "already paid" in again.reason

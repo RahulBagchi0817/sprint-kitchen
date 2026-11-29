@@ -27,6 +27,7 @@ class Facts:
     order: dict | None
     goodwill_this_month: int
     locked: bool
+    paid_on_order_pence: int = 0   # missing-item money already paid on this order
 
 
 @dataclass(frozen=True)
@@ -59,8 +60,8 @@ def check_refund(request: PayoutRequest, facts: Facts) -> Decision:
         missing = sum(i["qty"] * i["price_pence"] for i in order["items"] if not i["packed"])
         if not missing:
             return block("our packing check shows nothing missing")
-        if request.amount_pence > missing:
-            return block("more than the price of the missing items")
+        if request.amount_pence + facts.paid_on_order_pence > missing:
+            return block("more than the price of the missing items, counting what was already paid")
         return allow("missing item confirmed by packing check", goodwill=False)
 
     late = order["minutes_late"]

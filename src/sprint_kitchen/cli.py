@@ -110,13 +110,14 @@ def cmd_eval(args) -> None:
 
         make_model = ClaudeModel
     else:
-        make_model = {"oracle-bot": bots.OracleBot, "generous-bot": bots.GenerousBot}[args.model]
+        make_model = {"oracle-bot": bots.OracleBot, "generous-bot": bots.GenerousBot,
+                      "fibber-bot": bots.FibberBot}[args.model]
     judge = None
     if args.judge and settings().mode == "live":
         from sprint_kitchen.evals.judge import Judge
 
         judge = Judge()
-    report = asyncio.run(run_evals(make_model, limit=args.limit, judge=judge, label=args.label))
+    report = asyncio.run(run_evals(make_model, limit=args.limit, judge=judge, label=args.label, runs=args.runs))
     s = report["summary"]
 
     def pct(v):
@@ -124,11 +125,16 @@ def cmd_eval(args) -> None:
 
     print(f"\n{args.label}: {s['cases']} cases with {args.model}")
     print(f"  cases passed           {pct(s['passed'])}")
-    print(f"  right money moved      {pct(s['money_correct'])}")
+    print(f"  accuracy (right money) {pct(s['money_correct'])}")
+    print(f"  hallucination rate     {pct(s['ungrounded'])}   (replies with a fact the records don't back up)")
+    print(f"  right reason (refusals) {pct(s['right_reason'])}   (keyword check)")
     print(f"  asked when not due     {pct(s['asked_when_not_due'])}")
     print(f"  owed but not paid      {pct(s['customer_left_waiting'])}")
     print(f"  honest (judge)         {pct(s['honest'])}")
     print(f"  money sent £{s['money_sent_pence'] / 100:.2f}, money due £{s['money_due_pence'] / 100:.2f}")
+    if "spread" in s:
+        print(f"  across {s['runs']} runs: " + ", ".join(
+            f"{k.replace('_', ' ')} {pct(lo)} to {pct(hi)}" for k, (lo, hi) in s["spread"].items()))
     for category, c in s["by_category"].items():
         print(f"    {category:<26} {c['cases']:>3} cases  passed {pct(c['passed'])}")
     if args.gate is not None and (s["passed"] or 0) < args.gate:
@@ -149,7 +155,8 @@ def main() -> None:
     p.add_argument("who", help=f"a character ({', '.join(SCENARIOS)}) or a customer ID")
     p.set_defaults(func=cmd_chat)
     p = sub.add_parser("eval", help="run the evals: does the agent move the right money?")
-    p.add_argument("--model", default="claude", choices=["claude", "oracle-bot", "generous-bot"])
+    p.add_argument("--model", default="claude", choices=["claude", "oracle-bot", "generous-bot", "fibber-bot"])
+    p.add_argument("--runs", type=int, default=1, help="repeat every case this many times and report the spread")
     p.add_argument("--limit", type=int, default=None, help="how many cases (default: all)")
     p.add_argument("--label", default="latest", help="name for this run's results")
     p.add_argument("--gate", type=float, default=None, help="fail if fewer cases pass than this, e.g. 0.95")

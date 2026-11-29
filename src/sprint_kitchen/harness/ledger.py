@@ -42,7 +42,9 @@ class Ledger:
         month = now().strftime("%Y-%m")
         payouts = await self.payouts(request.customer_id)
         goodwill = sum(1 for p in payouts if p["goodwill"] and p["at"].startswith(month))
-        return Facts(order=order, goodwill_this_month=goodwill, locked=self.is_locked(request.order_id))
+        already = sum(p["amount_pence"] for p in payouts if p["order_id"] == request.order_id and not p["goodwill"])
+        return Facts(order=order, goodwill_this_month=goodwill, locked=self.is_locked(request.order_id),
+                     paid_on_order_pence=already)
 
     async def payouts(self, customer_id: str) -> list[dict]:
         return (await self.connections.payments("get_payment_history", {"customer_id": customer_id}))["payouts"]

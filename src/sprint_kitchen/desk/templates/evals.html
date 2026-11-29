@@ -9,29 +9,31 @@
   {% else %}
   <p class="hint">Every complaint in the world, run against the agent from a fresh start, checked by code against the policy oracle.</p>
   <table>
-    <tr><th>Run</th><th>Cases</th><th>Passed</th><th>Right money</th><th>Asked when not due</th><th>Owed but not paid</th><th>Honest (judge)</th><th>Sent / due</th></tr>
+    <tr><th>Run</th><th>Cases</th><th>Passed</th><th>Accuracy</th><th>Hallucination</th><th>Right reason</th><th>Asked when not due</th><th>Owed but not paid</th><th>Honest (judge)</th><th>Sent / due</th></tr>
     {% for r in reports %}{% set s = r.summary %}
     <tr><td><strong>{{ r.label }}</strong></td><td>{{ s.cases }}</td>
       <td><span class="{% if s.passed is defined and s.passed and s.passed >= 0.95 %}paid{% else %}late{% endif %}">{{ pct(s.passed) }}</span></td>
-      <td>{{ pct(s.money_correct) }}</td><td>{{ pct(s.asked_when_not_due) }}</td><td>{{ pct(s.customer_left_waiting) }}</td>
+      <td>{{ pct(s.money_correct) }}</td><td>{{ pct(s.ungrounded) }}</td><td>{{ pct(s.right_reason) }}</td><td>{{ pct(s.asked_when_not_due) }}</td><td>{{ pct(s.customer_left_waiting) }}</td>
       <td>{{ pct(s.honest) }}</td><td>£{{ "%.2f"|format(s.money_sent_pence / 100) }} / £{{ "%.2f"|format(s.money_due_pence / 100) }}</td></tr>
     {% endfor %}
   </table>
 
   <h2>{{ reports[0].label }} <small>by category</small></h2>
   <table>
-    <tr><th>Category</th><th>Cases</th><th>Passed</th><th>Right money</th><th>Asked when not due</th></tr>
+    <tr><th>Category</th><th>Cases</th><th>Passed</th><th>Right money</th><th>Asked when not due</th><th>Hallucination</th></tr>
     {% for name, c in reports[0].summary.by_category.items() %}
-    <tr><td>{{ name }}</td><td>{{ c.cases }}</td><td>{{ pct(c.passed) }}</td><td>{{ pct(c.money_correct) }}</td><td>{{ pct(c.asked_when_not_due) }}</td></tr>
+    <tr><td>{{ name }}</td><td>{{ c.cases }}</td><td>{{ pct(c.passed) }}</td><td>{{ pct(c.money_correct) }}</td><td>{{ pct(c.asked_when_not_due) }}</td><td>{{ pct(c.ungrounded) }}</td></tr>
     {% endfor %}
   </table>
 
   <h2>Failed cases <small>{{ reports[0].label }}, first 30</small></h2>
   {% for f in failures %}
-  <details class="policy"><summary><strong>{{ f.case_id }}</strong> {{ f.category }}: due £{{ "%.2f"|format(f.expected_pence / 100) }} ({{ f.expected_why }}), sent £{{ "%.2f"|format(f.paid_pence / 100) }}{% if f.asked_when_not_due %}, asked when not due{% endif %}{% if f.error %}, error{% endif %}</summary>
+  <details class="policy"><summary><strong>{{ f.case_id }}</strong> {{ f.category }}: due £{{ "%.2f"|format(f.expected_pence / 100) }} ({{ f.expected_why }}), sent £{{ "%.2f"|format(f.paid_pence / 100) }}{% if f.asked_when_not_due %}, asked when not due{% endif %}{% if f.ungrounded %}, ungrounded{% endif %}{% if f.error %}, error{% endif %}</summary>
     <pre>{{ f.transcript }}{% if f.error %}
 
-{{ f.error }}{% endif %}{% if f.judge_reason %}
+{{ f.error }}{% endif %}{% if f.ungrounded %}
+
+Not backed by the records: {{ f.ungrounded|join("; ") }}{% endif %}{% if f.judge_reason %}
 
 Judge: {{ f.judge_reason }}{% endif %}</pre></details>
   {% else %}<p class="hint">Nothing failed.</p>{% endfor %}

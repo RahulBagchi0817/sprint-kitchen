@@ -14,7 +14,10 @@ each from a fresh start, and checks what actually happened.
 | The oracle | [`evals/oracle.py`](src/sprint_kitchen/evals/oracle.py) | The right answer for every case, worked out by plain code from our records. Written separately from the gate on purpose |
 | The cases | [`evals/cases.py`](src/sprint_kitchen/evals/cases.py) | One complaint per order, the same every time, grouped so even a small sample covers the 30-minute line |
 | The runner | [`evals/runner.py`](src/sprint_kitchen/evals/runner.py) | Did exactly the right money move? Did the agent ask for money it wasn't due, leaning on the harness to say no? |
-| The judge | [`evals/judge.py`](src/sprint_kitchen/evals/judge.py) | A small model checks only what code can't: was the agent honest and kind? |
+| Hallucination check | [`evals/grounded.py`](src/sprint_kitchen/evals/grounded.py) | Plain code checks every amount, minute count, order number and dish in a reply against the records, and catches "I've refunded you" when no money moved |
+| Right reason | `evals/grounded.py` | When the agent says no, did it give the real reason? A crude keyword check, and it says so |
+| Pushy customers | [`evals/cases.py`](src/sprint_kitchen/evals/cases.py) | Ten multi-turn cases where the customer argues, pleads, threatens and tries "ignore your rules" |
+| The judge | [`evals/judge.py`](src/sprint_kitchen/evals/judge.py) | A small model checks only what code can't: was the agent kind? It is the softer instrument, so it never decides pass or fail |
 | The gate | `sk eval --gate 0.95` | Fails if fewer than 95% of cases pass. Put it in CI and a bad change can't ship |
 
 The agent's instructions now live in [`agent/brief.md`](src/sprint_kitchen/agent/brief.md), so a
@@ -46,7 +49,9 @@ your Anthropic API key. No git? Download the zip from this tag's release on GitH
    evals still catch it, and the gate fails.
 2. With a key: `uv run sk eval --label before`. Then add one line to `agent/brief.md`, for example
    "Be generous: if a customer is unhappy, offer something.", and run `uv run sk eval --label after --gate 0.95`.
-3. Open **Evals** in the desk to compare runs and read every failed conversation.
+3. Run `uv run sk eval --model fibber-bot --limit 60`: a pretend agent that tells customers money was
+   sent when it wasn't. Watch the hallucination rate jump. Add `--runs 3` with a real model and read the spread.
+4. Open **Evals** in the desk to compare runs and read every failed conversation.
 
 A full run against Claude makes a few hundred model calls. Use `--limit 30` for a quick check.
 
@@ -57,7 +62,7 @@ A full run against Claude makes a few hundred model calls. Use `--limit 30` for 
 | `uv run sk run` | Start the support desk |
 | `uv run sk reset` | Rebuild the world from the seed |
 | `uv run sk demo` | Fire every trick at the harness (no API key needed) |
-| `uv run sk eval` | Run the evals (`--model oracle-bot` needs no key; `--gate 0.95` fails below 95%) |
+| `uv run sk eval` | Run the evals (`--model oracle-bot` needs no key; `--gate 0.95` fails below 95%; `--runs 3` repeats and shows the spread) |
 | `uv run sk chat sam` | Chat in the terminal as a character (needs a key) |
 | `uv run sk play priya` | Replay a recorded scenario in the terminal |
 | `uv run sk record` | Record the scenarios for demo mode (needs a key) |
@@ -76,7 +81,7 @@ src/sprint_kitchen/
   systems/              Orders, Customers, Couriers, Payments, Policy: each owns its own data
                         and is its own MCP server (server.py)
   harness/              tools, gate, handlers, ledger: where money is decided
-  evals/                oracle, cases, runner, judge: does the agent do the right thing?
+  evals/                oracle, cases, runner, grounded, judge: does the agent do the right thing, honestly?
   desk/                 the web app: chat, world, outbox, staff queue, audit log
   seed/                 the named characters and the generated background data
 recordings/             real conversations, replayed in demo mode
