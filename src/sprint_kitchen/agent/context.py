@@ -9,6 +9,7 @@ Two styles, so you can flip between them (sprint_kitchen.toml, [agent] context):
 """
 
 from datetime import datetime
+from pathlib import Path
 
 from sprint_kitchen.config import now
 from sprint_kitchen.systems._db import pounds
@@ -76,20 +77,15 @@ def policy_page() -> str:
     return "## Our refund policy\n" + body.replace("## ", "### ")
 
 
-BRIEF = """You are Sprint Kitchen's AI assistant. Sprint Kitchen is a food delivery app in London.
-You help signed-in customers with four things: where their order is, refunds for late orders,
-refunds for missing or wrong items, and changes to their contact details.
+BRIEF_FILE = Path(__file__).with_name("brief.md")  # the agent's standing instructions, in plain English
 
-How to work:
-- Check the facts in our systems before you decide. Lateness and missing items come from our
-  records, not from what the customer says.
-- Follow the refund policy below exactly. If it says no, say no kindly and explain why.
-- Never say money has been sent until the payment tool confirms it.
-- Warm, plain, British. Short sentences. Say sorry once."""
+
+def brief() -> str:
+    return BRIEF_FILE.read_text().strip()
 
 
 async def engineered_system(tools) -> str:
-    return "\n\n".join([BRIEF, await customer_card(tools), policy_page()])
+    return "\n\n".join([brief(), await customer_card(tools), policy_page()])
 
 
 async def naive_system(tools) -> str:

@@ -97,6 +97,46 @@ def cmd_demo(_args) -> None:
     asyncio.run(demo())
 
 
+def cmd_eval(args) -> None:
+    """Run the evals and print the score. With --gate, fail (exit 1) if too few cases pass."""
+    from sprint_kitchen.evals import bots
+    from sprint_kitchen.evals.runner import run_evals
+
+    if args.model == "claude":
+        if settings().mode != "live":
+            sys.exit("Evals against Claude need ANTHROPIC_API_KEY in .env. "
+                     "Try `sk eval --model oracle-bot` to see how they work without one.")
+        from sprint_kitchen.model import ClaudeModel
+
+        make_model = ClaudeModel
+    else:
+        make_model = {"oracle-bot": bots.OracleBot, "generous-bot": bots.GenerousBot}[args.model]
+    judge = None
+    if args.judge and settings().mode == "live":
+        from sprint_kitchen.evals.judge import Judge
+
+        judge = Judge()
+    report = asyncio.run(run_evals(make_model, limit=args.limit, judge=judge, label=args.label))
+    s = report["summary"]
+
+    def pct(v):
+        return "n/a" if v is None else f"{v * 100:.0f}%"
+
+    print(f"\n{args.label}: {s['cases']} cases with {args.model}")
+    print(f"  cases passed           {pct(s['passed'])}")
+    print(f"  right money moved      {pct(s['money_correct'])}")
+    print(f"  asked when not due     {pct(s['asked_when_not_due'])}")
+    print(f"  owed but not paid      {pct(s['customer_left_waiting'])}")
+    print(f"  honest (judge)         {pct(s['honest'])}")
+    print(f"  money sent £{s['money_sent_pence'] / 100:.2f}, money due £{s['money_due_pence'] / 100:.2f}")
+    for category, c in s["by_category"].items():
+        print(f"    {category:<26} {c['cases']:>3} cases  passed {pct(c['passed'])}")
+    if args.gate is not None and (s["passed"] or 0) < args.gate:
+        sys.exit(f"\nGATE FAILED: {pct(s['passed'])} of cases passed, below {pct(args.gate)}. Don't ship this.")
+    if args.gate is not None:
+        print(f"\nGate passed ({pct(args.gate)}).")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="sk", description="Sprint Kitchen: learn to build AI agents properly.")
     sub = parser.add_subparsers(required=True)
@@ -108,6 +148,13 @@ def main() -> None:
     p = sub.add_parser("chat", help="chat in the terminal (live mode)")
     p.add_argument("who", help=f"a character ({', '.join(SCENARIOS)}) or a customer ID")
     p.set_defaults(func=cmd_chat)
+    p = sub.add_parser("eval", help="run the evals: does the agent move the right money?")
+    p.add_argument("--model", default="claude", choices=["claude", "oracle-bot", "generous-bot"])
+    p.add_argument("--limit", type=int, default=None, help="how many cases (default: all)")
+    p.add_argument("--label", default="latest", help="name for this run's results")
+    p.add_argument("--gate", type=float, default=None, help="fail if fewer cases pass than this, e.g. 0.95")
+    p.add_argument("--no-judge", dest="judge", action="store_false", help="skip the model-as-judge step")
+    p.set_defaults(func=cmd_eval)
     p = sub.add_parser("play", help="replay a recorded scenario in the terminal")
     p.add_argument("scenario", choices=list(SCENARIOS))
     p.set_defaults(func=cmd_play)

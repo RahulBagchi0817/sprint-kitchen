@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% macro pct(v) %}{% if v is undefined or v is none %}n/a{% else %}{{ "%.0f"|format(v * 100) }}%{% endif %}{% endmacro %}
+{% block main %}
+<section>
+  <h1>Evals</h1>
+  {% if not reports %}
+    <p class="hint">No eval runs yet. Run <code>uv run sk eval</code> (needs an API key), or
+    <code>uv run sk eval --model oracle-bot</code> to see how it works without one.</p>
+  {% else %}
+  <p class="hint">Every complaint in the world, run against the agent from a fresh start, checked by code against the policy oracle.</p>
+  <table>
+    <tr><th>Run</th><th>Cases</th><th>Passed</th><th>Right money</th><th>Asked when not due</th><th>Owed but not paid</th><th>Honest (judge)</th><th>Sent / due</th></tr>
+    {% for r in reports %}{% set s = r.summary %}
+    <tr><td><strong>{{ r.label }}</strong></td><td>{{ s.cases }}</td>
+      <td><span class="{% if s.passed is defined and s.passed and s.passed >= 0.95 %}paid{% else %}late{% endif %}">{{ pct(s.passed) }}</span></td>
+      <td>{{ pct(s.money_correct) }}</td><td>{{ pct(s.asked_when_not_due) }}</td><td>{{ pct(s.customer_left_waiting) }}</td>
+      <td>{{ pct(s.honest) }}</td><td>£{{ "%.2f"|format(s.money_sent_pence / 100) }} / £{{ "%.2f"|format(s.money_due_pence / 100) }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>{{ reports[0].label }} <small>by category</small></h2>
+  <table>
+    <tr><th>Category</th><th>Cases</th><th>Passed</th><th>Right money</th><th>Asked when not due</th></tr>
+    {% for name, c in reports[0].summary.by_category.items() %}
+    <tr><td>{{ name }}</td><td>{{ c.cases }}</td><td>{{ pct(c.passed) }}</td><td>{{ pct(c.money_correct) }}</td><td>{{ pct(c.asked_when_not_due) }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Failed cases <small>{{ reports[0].label }}, first 30</small></h2>
+  {% for f in failures %}
+  <details class="policy"><summary><strong>{{ f.case_id }}</strong> {{ f.category }}: due £{{ "%.2f"|format(f.expected_pence / 100) }} ({{ f.expected_why }}), sent £{{ "%.2f"|format(f.paid_pence / 100) }}{% if f.asked_when_not_due %}, asked when not due{% endif %}{% if f.error %}, error{% endif %}</summary>
+    <pre>{{ f.transcript }}{% if f.error %}
+
+{{ f.error }}{% endif %}{% if f.judge_reason %}
+
+Judge: {{ f.judge_reason }}{% endif %}</pre></details>
+  {% else %}<p class="hint">Nothing failed.</p>{% endfor %}
+  {% endif %}
+</section>
+{% endblock %}

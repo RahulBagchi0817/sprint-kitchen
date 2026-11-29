@@ -161,3 +161,12 @@ def audit(request: Request):
 @app.get("/audit.jsonl", response_class=PlainTextResponse)
 def audit_export():
     return AuditLog.jsonl()
+
+
+@app.get("/evals", response_class=HTMLResponse)
+def evals(request: Request):
+    from sprint_kitchen.evals.runner import load_reports
+
+    reports = load_reports()
+    failures = [r for r in reports[0]["results"] if not r["passed"]][:30] if reports else []
+    return page(request, "evals.html", reports=reports, failures=failures)

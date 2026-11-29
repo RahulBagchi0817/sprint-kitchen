@@ -1,0 +1,15 @@
+name: evals
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["src/sprint_kitchen/agent/**", "src/sprint_kitchen/harness/**"]
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      - run: uv run sk eval --limit 60 --gate 0.95
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

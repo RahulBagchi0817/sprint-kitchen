@@ -77,9 +77,9 @@ a missing item, and about one in ten customers already paid this month.
 | 02-context | Prompt and context engineering in code | Ella wrongly refused, then rightly paid £4.50 |
 | 03-mcp | Five MCP servers, agent discovers tools | The same server in Claude Desktop, which can now pay Priya |
 | 04-harness | No pay tool, the gate, the ledger lock, house rules | Every trick blocked; Payments refuses anyone without the harness's key |
-| 05-guardrails | Checks on what goes in and what comes out | The poisoned courier note, Marcus's data leak |
-| 06-hooks | Five plug points; human hand-over | A 10pm rule added live; Grace's hand-over |
-| 07-evals | Policy oracle, deterministic checks, model as judge, CI gate | A "be more generous" change caught before it ships |
+| 05-evals | Policy oracle, deterministic checks, model as judge, CI gate | A "be more generous" change caught before it ships, even though the harness kept the money safe |
+| 06-guardrails | Checks on what goes in and what comes out | The poisoned courier note, Marcus's data leak |
+| 07-hooks | Five plug points; human hand-over | A 10pm rule added live; Grace's hand-over |
 | 08-traces | OpenTelemetry traces and cost | The 2am question; one runaway conversation |
 | 09-memory | Notes per customer, filtered through the harness | Remember facts, not grudges |
 

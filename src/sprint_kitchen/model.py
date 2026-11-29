@@ -33,8 +33,10 @@ class ClaudeModel:
     async def respond(self, system: str, messages: list[dict], tools: list[dict],
                       tool_choice: dict | None = None) -> dict:
         extra = {"tool_choice": tool_choice} if tool_choice else {}
+        if tools:
+            extra["tools"] = tools
         reply = await self.client.messages.create(
-            model=self.model, max_tokens=self.max_tokens, system=system, messages=messages, tools=tools, **extra,
+            model=self.model, max_tokens=self.max_tokens, system=system, messages=messages, **extra,
         )
         return {
             "content": [block.model_dump(exclude_none=True) for block in reply.content],
