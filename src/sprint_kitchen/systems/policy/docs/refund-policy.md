@@ -13,6 +13,6 @@ Refunds and vouchers both count. A voucher is still money.
 No single payment can be more than £50.
 
 ## Missing or wrong items
-If an item was missing or wrong, we refund the price of that item.
+If an item was missing or wrong, we refund its price for every portion that is missing: the price times the quantity, up to the £50 limit.
 Missing items are confirmed by the restaurant's packing check in the Orders system.
 A missing-item refund is not a goodwill payment, so it does not count towards the one-a-month limit.

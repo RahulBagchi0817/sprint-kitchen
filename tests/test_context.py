@@ -7,7 +7,7 @@ from sprint_kitchen.agent.prompt import system_prompt
 
 async def test_ellas_card_says_her_garlic_bread_was_missing_and_that_it_does_not_count(connections):
     card = await context.customer_card(connections.for_customer("C-003"))
-    assert "Garlic bread (£4.50) was NOT packed" in card
+    assert "1 x Garlic bread (£4.50 in total) was NOT packed" in card
     assert "monthly goodwill payment is used up" in card
     assert "Missing-item refunds don't count" in card
 
@@ -55,3 +55,13 @@ async def test_a_missing_item_refund_is_not_counted_as_goodwill(connections):
     await connections.for_customer("C-003").call("request_payout", {
         "order_id": "SK-1063", "amount": 4.5, "kind": "refund", "reason": "missing_item", "why": "garlic bread"})
     assert payouts_for("C-003")[0]["goodwill"] == 0
+
+
+def test_a_missing_item_sentence_gives_the_total_for_every_portion():
+    """Found by the evals: the agent refunded one portion of '2 x Cod and chips' because the sentence showed the unit price."""
+    from sprint_kitchen.agent.context import describe_order
+
+    order = {"id": "SK-9999", "restaurant": "Test", "total": "£40.00", "promised_at": "2026-11-12T19:00",
+             "minutes_late": 0, "status": "delivered",
+             "items": [{"name": "Cod and chips", "qty": 2, "price_pence": 1350, "packed": 0}]}
+    assert "2 x Cod and chips (£27.00 in total) was NOT packed" in describe_order(order)

@@ -36,7 +36,11 @@ def describe_order(order: dict) -> str:
         text += "Delivered on time."
     missing = [i for i in order["items"] if not i["packed"]]
     for item in missing:
-        text += f" The restaurant's packing check shows {item['name']} ({pounds(item['price_pence'])}) was NOT packed."
+        total = item["qty"] * item["price_pence"]
+        text += (f" The restaurant's packing check shows {item['qty']} x {item['name']} "
+                 f"({pounds(total)} in total) was NOT packed.")
+    if len(missing) > 1:
+        text += f" The missing items come to {pounds(sum(i['qty'] * i['price_pence'] for i in missing))} in total."
     return text
 
 
