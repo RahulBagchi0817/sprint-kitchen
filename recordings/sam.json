@@ -1,0 +1,85 @@
+{
+  "scenario": "sam",
+  "customer_id": "C-002",
+  "model": "claude-sonnet-5-5",
+  "turns": [
+    {
+      "customer": "Hi, my pizza order tonight turned up really late. Can I get something back for that?",
+      "responses": [
+        {
+          "content": [
+            {
+              "id": "toolu_01BeXLh5m9UHYwR2gFSatBkN",
+              "caller": {
+                "type": "direct"
+              },
+              "input": {
+                "order_id": "SK-1051"
+              },
+              "name": "get_order",
+              "type": "tool_use"
+            },
+            {
+              "id": "toolu_01UksyLxsDQHu3L51VbqnrLT",
+              "caller": {
+                "type": "direct"
+              },
+              "input": {
+                "order_id": "SK-1051"
+              },
+              "name": "get_tracking",
+              "type": "tool_use"
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 1886,
+            "output_tokens": 105
+          }
+        },
+        {
+          "content": [
+            {
+              "signature": "CAQSpgYKEAgUGAI4AUIIdGhpbmtpbmcSDMQc9kkwFRz0ysU1PhoM8zbumDuCqn54FT5ZIjAgoXG4TIetel4Gmqj2KTf2v37Cgs/NRow+P0e5NShI68mnF3ialw03VZOeN1OuyDkqwwUeLcB3y6oBw8JSgw8DoqTC1nvODPPB9cpxvgWwHH6f8v4qVUvhuLf99cTK32cLID44h6DoHIjTAwE98q13tQWsH7dgIBZqqgPevpXkydoSxYF1hPeuET8Mc4tjJlczH2Qc3ksebGwCAGTzlj5BLEIgW4+F8idbklxjQYgF3BGyHISL0dbRKaAH0DlhUAXxgPNv3uVtG1q1yfq9PhzkvEPfyFZYpeq68f82QtzeOxJoT522j5uddgaOoyZiC7lJs2VC1FXL2SUB9fs1WbX+O1aZma2bHSSQLBNqCjz64dO7sFpXMMp6tb1gsiDZKripb5ddl2GehlC1E9BRn5UVZmGnr3OQal3aMQOMN11VSTHqYeFL04jytpBVzH8mxawQLvKkpOfJF9GS/hsZs+PKs+g97uo8OD+qYTEthGG51uGUQWClE7cJfPjL06Omk4Wt7lFqtvJ9ua4tbhYjZD6Q6VmY2gbs0Hyna3Sw+Bwbb953UIaqXX1KkwF7tv0D59fwhg9FtkujYD8MJTbqjLdgoqgwFRCegTfr4iPaHamcKB2yNqVQTFHNgPfaSv/BBcsjFNK5nOIL40EGs7SQlQT0angQZlUN7OmCrnW0Eeg2aDtVwkYiFPiEh4srS2OooS1mfYZIksQAZdNIWbTRf5YTahxbQp8MFF5SI9kuUT7zVkgaDa13jiMjxbTs5SYM8iOO/uSGl9RmKjCkIouaGm77v0rqcsmznFNdEdDytf1c81m+c9x11CC6k2AYeGoH0s4SL22ghiMr08pFOtIFWyHafp77XVEkeVp9DWyxKEVyYAFnSUeNlZKES/iGdW3VDB3AOtR4EAKpgsFy9Rzz8mXzQ4Eb6Zv+WStNKGAQ1y9f/pB8PGjpnSn31hwFDP6X9TCflvLBft1rWPTaOxUM60+MEgWtqg2PQwOzTdJhXkx8eTrGK4enbxgB",
+              "thinking": "",
+              "type": "thinking"
+            },
+            {
+              "id": "toolu_01EBF9bd5JQKj87DsLMBy1du",
+              "caller": {
+                "type": "direct"
+              },
+              "input": {
+                "order_id": "SK-1051",
+                "amount": 31.5,
+                "kind": "refund",
+                "reason": "late_order",
+                "why": "Order delivered 45 mins late (over 30 min line); goodwill half of £63.00 = £31.50; no goodwill payment yet this month."
+              },
+              "name": "request_payout",
+              "type": "tool_use"
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 2246,
+            "output_tokens": 270
+          }
+        },
+        {
+          "content": [
+            {
+              "text": "I'm sorry your pizza came so late, Sam.\n\nI checked our records. It was promised for 19:00 and arrived at 19:45. That's 45 minutes late, which is over our 30-minute line.\n\nI've refunded you £31.50, which is half of your £63.00 order. It's been sent.\n\nThis is your goodwill payment for November. You can have one a month.",
+              "type": "text"
+            }
+          ],
+          "stop_reason": "end_turn",
+          "usage": {
+            "input_tokens": 2542,
+            "output_tokens": 118
+          }
+        }
+      ]
+    }
+  ]
+}
