@@ -16,12 +16,12 @@
 </div>
 <div class="composer">
   {% if mode == "live" %}
-    <form hx-post="/c/{{ conversation.id }}/send" hx-target="#thread" hx-indicator="#thinking">
+    <form hx-post="/c/{{ conversation.id }}/send" hx-target="#thread">
       <input name="text" autocomplete="off" autofocus placeholder="Type a message" {% if next_line %}value="{{ next_line }}"{% endif %}>
       <button>Send</button>
     </form>
   {% elif next_line %}
-    <form hx-post="/c/{{ conversation.id }}/next" hx-target="#thread" hx-indicator="#thinking">
+    <form hx-post="/c/{{ conversation.id }}/next" hx-target="#thread" data-echo="{{ next_line }}">
       <div class="scripted">{{ customer.name.split()[0] }} says: "{{ next_line }}"</div>
       <button>Send this line</button>
     </form>
@@ -30,5 +30,4 @@
   {% else %}
     <p class="hint">Demo mode only replays the named characters. Add an API key to chat as anyone.</p>
   {% endif %}
-  <span id="thinking" class="htmx-indicator">Thinking...</span>
 </div>

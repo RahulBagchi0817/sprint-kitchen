@@ -25,3 +25,10 @@ def test_queue_and_audit_pages_load():
         assert client.get("/queue").status_code == 200
         assert client.get("/audit").status_code == 200
         assert client.get("/audit.jsonl").status_code == 200
+
+
+def test_the_customer_view_is_clean_and_the_agent_internals_sit_behind_a_toggle():
+    with TestClient(app) as client:
+        page = client.get("/chat/C-002", follow_redirects=True).text
+        assert 'id="behind"' in page and "Behind the scenes" in page   # the toggle for the curious
+        assert "htmx:configRequest" in page                             # the sender's message appears at once

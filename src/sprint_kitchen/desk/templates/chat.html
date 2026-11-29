@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block main %}
-<section class="chat">
+<section class="chat" id="chat">
   <div class="signin">
     <label for="as">Signed in as</label>
     <select id="as" onchange="location.href='/chat/' + this.value">
@@ -10,7 +10,33 @@
       </option>
     </select>
     <a class="small" href="/chat/{{ customer.id }}">New chat</a>
+    <button type="button" class="toggle" id="behind" title="Show what the agent looked up and asked for">Behind the scenes</button>
   </div>
   <div id="thread">{% include "_messages.html" %}</div>
 </section>
+<script>
+  (function () {
+    var chat = document.getElementById("chat"), key = "sk-behind-the-scenes";
+    try { if (localStorage.getItem(key) === "1") chat.classList.add("show-tools"); } catch (e) {}
+    document.getElementById("behind").addEventListener("click", function () {
+      var on = chat.classList.toggle("show-tools");
+      try { localStorage.setItem(key, on ? "1" : "0"); } catch (e) {}
+    });
+    // Show the customer's message straight away, with a typing bubble, instead of waiting for the reply.
+    function lastBubble() { return document.querySelector("#thread .messages"); }
+    document.body.addEventListener("htmx:configRequest", function (evt) {
+      var form = evt.detail.elt, box = lastBubble();
+      var text = (evt.detail.parameters && evt.detail.parameters.text) || (form.dataset && form.dataset.echo) || "";
+      if (!box || !text.trim()) return;
+      var mine = document.createElement("div"); mine.className = "msg customer"; mine.textContent = text;
+      var typing = document.createElement("div"); typing.className = "msg assistant typing"; typing.id = "typing"; typing.textContent = "Typing";
+      box.appendChild(mine); box.appendChild(typing);
+      var input = form.querySelector("input[name=text]"); if (input) setTimeout(function () { input.value = ""; }, 0);
+      window.scrollTo(0, document.body.scrollHeight);
+    });
+    document.body.addEventListener("htmx:responseError", function () {
+      var t = document.getElementById("typing"); if (t) t.textContent = "Something went wrong. Try again.";
+    });
+  })();
+</script>
 {% endblock %}
