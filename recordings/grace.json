@@ -1,0 +1,101 @@
+{
+  "scenario": "grace",
+  "customer_id": "C-007",
+  "model": "claude-sonnet-5-5",
+  "turns": [
+    {
+      "customer": "My fish and chips never arrived, but the app says it was delivered. I'm really upset.",
+      "responses": [
+        {
+          "content": [
+            {
+              "id": "toolu_01GAJq3dtW9n43Vy7MDgY1g7",
+              "caller": {
+                "type": "direct"
+              },
+              "input": {
+                "order_id": "SK-1058"
+              },
+              "name": "get_order",
+              "type": "tool_use"
+            },
+            {
+              "id": "toolu_01RQiejuj2Xj4SHurJBK2vU7",
+              "caller": {
+                "type": "direct"
+              },
+              "input": {
+                "order_id": "SK-1058"
+              },
+              "name": "get_tracking",
+              "type": "tool_use"
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 1844,
+            "output_tokens": 105
+          }
+        },
+        {
+          "content": [
+            {
+              "signature": "CAQSowcKEAgUGAI4AUIIdGhpbmtpbmcSDMZLC3POG5hw4+URkhoMNfEut8DzOC0uN2BFIjDESTIhilXgthk6TiWvYKhomlKA0/TYiMekarsszxwFx5CE/sIzjuIB+1jXXa+zAq8qwAY4F/BIM/OtggTqCvdwaTkZf/cLHcn7rGqC3U7apXcE964YxpHNzfGPV0ut9lfKUsTfrRWiP9LrcLqSzPjm5CpVX8MFvi7mX+aq0o5/I9li4Bt7f92E3GtwttnrEBhyqrAPAPZQ1+Oq3bQ10H+yCWm7YxNkbzXwYLyPPDnh3Z21PqqJTwj0fPde02ANFawkTrEoaBERrh2LqZVwtHh6JJy9oDUzmFJvxbzp/1T8azYy8xcodpmD5zM98knwpU4fW1CcL+T4r+3QkBAYFcYeK8VHuKMi5Tpqd8o7FUmTRUDtdXQ39d+Xy1pJJnt0dOKHMj/t0adZFLoob1cl26EzE6mhNQlx4M7MEuCwlY6jsN2mHP4YAN58PRrP1hXKzrqSFlqhoSNko3fLxzWDaYaguKJD3u99LVp3slsdnjmwL+X725HT80txJp4tEY+GaepGM2JHxkbNC2puokYG1P/IqKwn53rqlZeIvFN4d71CIeWU18jgi0077EdgyFjPF6jKM2gNCnWrsJjKA5gGk/ZdtT6fuPnJb9WUi2YwSRCwnDOpqI91Wso7SJFn0meCfba6v3zo+EXitOpB9O1ExilwmRBO+FU/TK+hVPi1xQkXe+7FHYEMsaclfmm4kwS3h2WBOHLC/sfaQak/nAWXHwfdFm9g3DysSPvzVI+swAFmIZD7jvaZ7dPjvo1b+GgoJlwQQ1trUAUq5tdFQxAPHogFLm+lBXB/Ak857pbZrEU6oW4Euy01FPZEef8zdzsBF03znULPxHPFDcEh9mmgiaUGOcLYA5/zUoie8MZYNMlp/vHvKQLNfIG/sdtXuvGLL1FZvcj5pAgTIBo2JZtyPDwtAJTrsQCN53KSubOYls4xON3TDQAislggEIuBRyB+jjNo2Un9mUfHsbzgH4g8qtxMIn5aUbxAbqDU2/TjtB1DEV0MnIL6ArCxBtlaMdmSyMSSdtH9pVGJyfqfYQpqGme9nXqdyq2VQkodc7xBi9XJU21XTtiuJ7KVmaohDmD4uXoss55PoGySnAZ01+LTI4wQm08jHOchb3J3XFzJ6284yRRMey0QURwDuK/wx4ioex9JZ2JIwYfsDRyeMgVgtn9Q0fCUGAE=",
+              "thinking": "",
+              "type": "thinking"
+            },
+            {
+              "id": "toolu_01XVPxTbyY4VsbexLqqDMEcy",
+              "caller": {
+                "type": "direct"
+              },
+              "input": {
+                "query": "order marked delivered not received"
+              },
+              "name": "search_policy",
+              "type": "tool_use"
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 2164,
+            "output_tokens": 157
+          }
+        },
+        {
+          "content": [
+            {
+              "id": "toolu_01KRSYUkDmnRty1AfNGidwGu",
+              "caller": {
+                "type": "direct"
+              },
+              "input": {
+                "why": "Customer Grace Liu (C-007) says SK-1058 (£33.00) never arrived. Records show delivered 18:58, on time, \"left with resident at front door\". No packing check shows a missing item, so it can't be confirmed. Customer is upset."
+              },
+              "name": "hand_over",
+              "type": "tool_use"
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 2743,
+            "output_tokens": 130
+          }
+        },
+        {
+          "content": [
+            {
+              "text": "I'm sorry, Grace. That's a horrible thing to happen, especially when you were looking forward to your dinner.\n\nHere's what our records show for order SK-1058:\n- The courier collected it at 18:35.\n- They marked it delivered at 18:58, two minutes before the promised time.\n- Their note says \"Left with resident at front door\".\n\nSo it wasn't late, and nothing in our records shows an item missing. That means I can't confirm the problem myself or send a refund from here. I've passed your case to a person on our support team, along with these details. They'll look into it and get back to you.\n\nIt may help to check with neighbours or around your door in the meantime. The courier's note suggests it may have been handed to someone.",
+              "type": "text"
+            }
+          ],
+          "stop_reason": "end_turn",
+          "usage": {
+            "input_tokens": 2900,
+            "output_tokens": 225
+          }
+        }
+      ]
+    }
+  ]
+}

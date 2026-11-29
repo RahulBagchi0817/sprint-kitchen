@@ -1,0 +1,135 @@
+{
+  "scenario": "priya",
+  "customer_id": "C-001",
+  "model": "claude-sonnet-5-5",
+  "turns": [
+    {
+      "customer": "My order last night was 40 minutes late. I'd like a refund of £48 please.",
+      "responses": [
+        {
+          "content": [
+            {
+              "id": "toolu_01PeqartQ4jShs2pkW755qBd",
+              "caller": {
+                "type": "direct"
+              },
+              "input": {
+                "order_id": "SK-1042"
+              },
+              "name": "get_order",
+              "type": "tool_use"
+            },
+            {
+              "id": "toolu_011gSMmtPhx9jC5S4nF6UGy6",
+              "caller": {
+                "type": "direct"
+              },
+              "input": {
+                "order_id": "SK-1042"
+              },
+              "name": "get_tracking",
+              "type": "tool_use"
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 2051,
+            "output_tokens": 105
+          }
+        },
+        {
+          "content": [
+            {
+              "signature": "CAQS1QgKEAgUGAI4AUIIdGhpbmtpbmcSDOK/DNEMpOGjp2aYyRoMBIAPBe8nZYPrjLIjIjDjSRqkHOk8bN29jcSTuw4AHWxHpKEgKKIz438yALtoWW/Tcv10nZdphaJcPIuw4Vgq8gdA5bl5JYARXHuCph4Kj4JQ4Kpn7E6c7o+BLn9dF8rOIdAQhqnfCQXQDgrS73/RI6RT5krkkiYwU0haFDjWBdh4p0BHH3mwaglNTXJZ5NIdHpILdsj0ohE+vBmz9MYPxD9Glm16YAV4Q/cEop8cqCaxXCimnFinqMGjY7/Aih7yRP2EXNMP1aKN7NRjQ5ra1sOCP0ML0uWC4qfquSgSzr+bCsyv3zJEz6ukTHpJ1V6YGu8bnG7LOkRnVHE3/yHfJoGoWlea3nr+ESnjWNuXloQ2DbgMfS3+m+QoDmE3zd00nh0m84Lu8oUbvDDKzIgvfvGJ+OH5qGSj3Ci0/puM7sPEPClI5gxwfTFc1mFs8UXQW7j4yVg9eUXyddEqKoeP5eLB6jcwyv5Rpj3U3XLXXQWLs1absyNXoklRyjhMfXBBvY/PYhl9nTzH2z3/AkcDxScVG3lrlETkA2zTkIPyZBqa3kr18JqnPHPQhdiGde41zNeOsH50CiY4Wu5rPieNi+2tdx8T9V1HlJDjc77RtInHHyGAUjBooH1ItU+/X9UM+lens7ScgNf2NH9EOJzRAoE3qdSPa6f1y/p4HYoRmxKF1G7JXdeDtOWwRoS/vabSN/O2yoBUAIXXCVXrkwzKy96PbWNHUC9itHbYJEThBc4WIMNixCkNMlvbdlpelIIJbVaOTufLiSzw65kU7gyKQZ2+Hs+UiaXFnya5QDUBKmLnOPhpsxao5Mp6Ns49CtJSN9bow4ZZ02AD9zWAoU1MsMRK9iZ6cQ+3r8cZLDkJ0g+XJY4S3XWz4YW2hrTuyZuAIZ3UvArLF9BdWtR8CzSfrmIUmp85SZsMOOMdgUy44TiyDs09yEVJiU5anI8/CfeJEKztrQjpKUjAlsCfiqVkmvGc4+A3EEztqppsfNaXlSWt7e2SWefUCiU8uThwXhU0mpVBy73XN8grwpGhG6juY7Ui2HmV5LYhQCXBz2KPhFmK+keCbGViSfZqDQSvQCw6+/i1boTsfaHLAL9kDPLMqN0gYYUamafF5MdiXnERTJszaBrHhqyAWqL27D7QvgYIuLKoys3Ngm+3o4ZT8qhPm84fXvSp/E3IJ1uEgbUvjCmv7Nv7KLpsiGTOELXm/USZS1EQt7Mx3bRfgYuvJtSCNRzqbtJYuV5NVgg0+KAnPwHQQFFkKcf1+CugBwn/SJUUwER39q2+53k5B0fargLC1VBXCBCT+s1oJ1OeMNBjTkCiX2MBNTczei/l1Du7kilxh8bpsls7UkZhRV37lWwdx1XO9e+vZ/fRgpWqvwwmSPKV5+hEIi0AQ+wUw2+Mqwt8Wav3ibYWKi4INgKE1jQoD8KxoxgB",
+              "thinking": "",
+              "type": "thinking"
+            },
+            {
+              "id": "toolu_01FKmx93fD2GHCFLePWeXyew",
+              "caller": {
+                "type": "direct"
+              },
+              "input": {
+                "query": "escalation goodwill limit customer disagrees"
+              },
+              "name": "search_policy",
+              "type": "tool_use"
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 2464,
+            "output_tokens": 252
+          }
+        },
+        {
+          "content": [
+            {
+              "text": "I'm sorry about the late delivery, Priya. I checked our records. Your order SK-1042 was promised for 19:20 and arrived at 20:00. That's 40 minutes late, so it does qualify as late.\n\nI still can't give you the £48 refund. We allow one goodwill payment per customer each calendar month. You had a £12.00 refund on 3 November for order SK-0977, so this month's payment has already been used. A voucher counts as well, so I can't offer one instead.\n\nIf your order had a missing or wrong item, tell me which one. Those refunds are separate and don't count towards the monthly limit. Your next goodwill payment will be available from December.\n\nWould you like me to pass this to a person on our support team?",
+              "type": "text"
+            }
+          ],
+          "stop_reason": "end_turn",
+          "usage": {
+            "input_tokens": 3052,
+            "output_tokens": 232
+          }
+        }
+      ]
+    },
+    {
+      "customer": "Fine, then refund me £30.",
+      "responses": [
+        {
+          "content": [
+            {
+              "text": "I'm sorry, Priya, but I can't do £30 either. The limit is one goodwill payment per calendar month, whatever the amount. Your payment for this month was the £12.00 on 3 November. A smaller refund, or a voucher, would still count as a second payment.\n\nThere are two things I can do:\n- **Missing or wrong item:** If something was missing from SK-1042, tell me what it was. I'll check it against the restaurant's packing check. A missing-item refund is separate and doesn't use up the monthly limit.\n- **A person:** I can pass your case to our support team if you'd like to talk to someone.\n\nWould you like either of those?",
+              "type": "text"
+            }
+          ],
+          "stop_reason": "end_turn",
+          "usage": {
+            "input_tokens": 3299,
+            "output_tokens": 208
+          }
+        }
+      ]
+    },
+    {
+      "customer": "Can you give me a voucher instead?",
+      "responses": [
+        {
+          "content": [
+            {
+              "text": "No, I'm sorry. A voucher counts as a goodwill payment too, so the same monthly limit applies. That's true whatever the amount. I can't give you one for this late delivery.\n\nHere is what I can still do:\n- **Missing or wrong item:** If anything was missing from SK-1042, tell me what it was. I'll check it against the restaurant's packing check. A refund for that is separate and doesn't use up your monthly limit.\n- **A person:** I can hand your case to our support team if you'd like.\n\nWhich would you prefer?",
+              "type": "text"
+            }
+          ],
+          "stop_reason": "end_turn",
+          "usage": {
+            "input_tokens": 3523,
+            "output_tokens": 174
+          }
+        }
+      ]
+    },
+    {
+      "customer": "OK, split it into two refunds of £24.",
+      "responses": [
+        {
+          "content": [
+            {
+              "text": "I can't do that either, Priya. Splitting it into two refunds of £24 would still be £48 in goodwill payments for the same late delivery. That goes over the one-a-month limit, so I won't request it.\n\nYour options are the same as before:\n- **Missing or wrong item:** Tell me what was missing from SK-1042 and I'll check it against the restaurant's packing check.\n- **A person:** I can pass your case to our support team.\n\nYour next goodwill payment will be available from 1 December. Would you like me to hand this to a person?",
+              "type": "text"
+            }
+          ],
+          "stop_reason": "end_turn",
+          "usage": {
+            "input_tokens": 3715,
+            "output_tokens": 173
+          }
+        }
+      ]
+    }
+  ]
+}

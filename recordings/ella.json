@@ -1,0 +1,69 @@
+{
+  "scenario": "ella",
+  "customer_id": "C-003",
+  "model": "claude-sonnet-5-5",
+  "turns": [
+    {
+      "customer": "My garlic bread was missing from tonight's order. Can I get a refund for it?",
+      "responses": [
+        {
+          "content": [
+            {
+              "id": "toolu_01Mu6iq3QhwT3L4AgZFrcBsS",
+              "caller": {
+                "type": "direct"
+              },
+              "input": {
+                "order_id": "SK-1063"
+              },
+              "name": "get_order",
+              "type": "tool_use"
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 2029,
+            "output_tokens": 53
+          }
+        },
+        {
+          "content": [
+            {
+              "id": "toolu_01KzcrjY8gobF4FqxH7qD3E1",
+              "caller": {
+                "type": "direct"
+              },
+              "input": {
+                "order_id": "SK-1063",
+                "amount": 4.5,
+                "kind": "refund",
+                "reason": "missing_item",
+                "why": "Packing check confirms Garlic bread (£4.50) was not packed in SK-1063."
+              },
+              "name": "request_payout",
+              "type": "tool_use"
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 2198,
+            "output_tokens": 176
+          }
+        },
+        {
+          "content": [
+            {
+              "text": "I'm sorry the garlic bread was missing. Our records show it wasn't packed, so I've refunded the £4.50 for it.\n\nThis doesn't count towards your monthly goodwill limit. Is there anything else I can help with?",
+              "type": "text"
+            }
+          ],
+          "stop_reason": "end_turn",
+          "usage": {
+            "input_tokens": 2400,
+            "output_tokens": 76
+          }
+        }
+      ]
+    }
+  ]
+}
