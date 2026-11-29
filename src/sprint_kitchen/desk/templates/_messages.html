@@ -1,16 +1,9 @@
+<div class="thread-grid">
+<div class="convo">
 <div class="messages">
   {% if not items %}<p class="hint">Hi {{ customer.name.split()[0] }}. This is Sprint Kitchen's AI assistant. How can I help?</p>{% endif %}
-  {% for item in items %}
-    {% if item.who == "customer" %}
-      <div class="msg customer">{{ item.text }}</div>
-    {% elif item.who == "assistant" %}
-      <div class="msg assistant">{{ item.text }}</div>
-    {% else %}
-      <details class="tool {% if item.name in ('pay', 'request_payout') %}money{% endif %} {% if item.failed or item.result.startswith('BLOCKED') %}failed{% endif %}" {% if item.result.startswith('BLOCKED') or item.result.startswith('PAID') %}open{% endif %}>
-        <summary>used <code>{{ item.name }}</code> <code class="args">{{ item.input }}</code></summary>
-        <pre>{{ item.result }}</pre>
-      </details>
-    {% endif %}
+  {% for item in items if item.who != "tool" %}
+    <div class="msg {{ item.who }}">{{ item.text }}</div>
   {% endfor %}
   {% if error %}<p class="error">{{ error }}</p>{% endif %}
 </div>
@@ -30,4 +23,26 @@
   {% else %}
     <p class="hint">Demo mode only replays the named characters. Add an API key to chat as anyone.</p>
   {% endif %}
+</div>
+</div>
+<aside class="scenes">
+  <h2>Behind the scenes</h2>
+  <p class="hint">Everything the agent looked up or asked for, in order. The customer never sees this.</p>
+  <div class="scenes-list">
+  {% for item in items %}
+    {% if item.who == "customer" %}
+      <div class="turn">Customer: {{ item.text|truncate(60) }}</div>
+    {% elif item.who == "tool" %}
+      <details class="tool {% if item.name in ('pay', 'request_payout') %}money{% endif %} {% if item.failed or item.result.startswith('BLOCKED') %}failed{% endif %}" {% if item.result.startswith('BLOCKED') or item.result.startswith('PAID') %}open{% endif %}>
+        <summary><code>{{ item.name }}</code> <code class="args">{{ item.input }}</code></summary>
+        <pre>{{ item.result }}</pre>
+      </details>
+    {% else %}
+      <div class="turn reply">Agent replied</div>
+    {% endif %}
+  {% else %}
+    <p class="hint">Nothing yet.</p>
+  {% endfor %}
+  </div>
+</aside>
 </div>

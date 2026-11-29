@@ -31,6 +31,8 @@
       var mine = document.createElement("div"); mine.className = "msg customer"; mine.textContent = text;
       var typing = document.createElement("div"); typing.className = "msg assistant typing"; typing.id = "typing"; typing.textContent = "Typing";
       box.appendChild(mine); box.appendChild(typing);
+      var list = document.querySelector("#thread .scenes-list");
+      if (list) { var w = document.createElement("div"); w.className = "working"; w.textContent = "Agent is working..."; list.appendChild(w); }
       var input = form.querySelector("input[name=text]"); if (input) setTimeout(function () { input.value = ""; }, 0);
       window.scrollTo(0, document.body.scrollHeight);
     });
